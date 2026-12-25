@@ -67,6 +67,29 @@ Run `testbluff studio --demo` (or export any run with `--html autopsy.html`) to 
 
 ---
 
+## 1-Command Auto-Setup (Works Automatically With Codex, Claude Code, Cursor & Antigravity)
+
+Download once and let `testbluff setup` wire itself into **every installed AI coding agent on your machine + Git pre-commit hooks** automatically (creates `.testbluff.bak` backups before editing, never overwrites existing MCP servers, supports `--dry-run` and `--uninstall`):
+
+```bash
+git clone https://github.com/Bhoot12/testbluff.git
+cd testbluff && npm install && npm run build
+
+# Auto-detect & connect Codex CLI, Claude Code, Cursor, Antigravity & Git pre-commit hook:
+node dist/cli.js setup
+
+# Or target everything explicitly (preview first with --dry-run):
+node dist/cli.js setup --all --dry-run
+node dist/cli.js setup --all
+
+# Want automatic live verification every time you or your agent saves a file?
+node dist/cli.js watch src/
+```
+
+Once linked, restart Codex / Claude Code / Cursor / Antigravity — your AI agent automatically gets TestBluff's `SKILL.md` + 6 MCP tools and refuses to ship fake-green tests.
+
+---
+
 ## 10-Second Demo (Zero Config, Zero API Keys)
 
 Try `testbluff` right now on its built-in realistic Payment, RBAC Auth, and Rate-Limit project (whose test suite passes 100% green while hiding critical security bugs & test theater):
@@ -215,6 +238,15 @@ jobs:
 ## CLI Command Reference
 
 ```bash
+# Auto-wire into Codex, Claude Code, Cursor, Antigravity & Git pre-commit hooks
+testbluff setup --all
+testbluff setup --codex --claude --antigravity --hook --dry-run
+testbluff setup --uninstall
+
+# Watch files & automatically verify every save in real time
+testbluff watch src/
+testbluff watch --audit-only
+
 # Fast (<100ms) static AI test-theater & git-diff sabotage scan
 testbluff audit . --fail-under 100
 
@@ -280,7 +312,7 @@ Every operator runs through our **comment-, string-, template-, docstring-, and 
 
 ## Development & Self-Audit
 
-`testbluff` eats its own dogfood in CI — every commit must pass strict TypeScript checks, all 22 tests across 6 suites (including real Python `unittest` sandbox execution, live git-diff scoping, spawned STDIO MCP protocol, and Live Studio HTTP tests), and a `100%` test-theater self-audit:
+`testbluff` eats its own dogfood in CI — every commit must pass strict TypeScript checks, all 24 tests across 7 suites (including real Python `unittest` sandbox execution, live git-diff scoping, spawned STDIO MCP protocol, one-command agent auto-setup, live watch mode, and Studio HTTP tests), and a `100%` test-theater self-audit:
 
 ```bash
 npm run typecheck

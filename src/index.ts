@@ -12,3 +12,7 @@ export { generateSarif } from "./reporters/sarif.js";
 export { generateMarkdownReport } from "./reporters/markdown.js";
 export { TestBluffMcpServer, MCP_TOOLS, startStdioMcpServer } from "./mcp/server.js";
 export { startStudioServer } from "./studio/server.js";
+export { runAutoSetup, detectInstalledTargets } from "./core/setup.js";
+export type { AgentTarget, SetupOptions, SetupActionResult, SetupSummary } from "./core/setup.js";
+export { startWatchMode } from "./core/watch.js";
+export type { WatchOptions, WatchHandle } from "./core/watch.js";

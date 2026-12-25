@@ -2,6 +2,13 @@
 
 All notable changes to `testbluff` are documented in this file.
 
+## [0.3.0] — 2026-12-25
+
+### Added
+- **One-Command Auto-Setup (`testbluff setup`)**: Automatically detects and wires TestBluff MCP + `SKILL.md` / rules into **OpenAI Codex CLI** (`~/.codex/config.toml`), **Claude Code** (`.mcp.json` + `~/.claude/skills/testbluff/SKILL.md`), **Cursor** (`.cursor/mcp.json` + `.cursor/rules/testbluff.mdc`), **Google Antigravity** (`~/.gemini/antigravity/mcp_config.json` + skills), and **Git `pre-commit` hooks** — backup-first (`.testbluff.bak`), idempotent, with `--dry-run`, `--all`, `--npx`, and `--uninstall`.
+- **Automatic Live File Watcher (`testbluff watch`)**: Monitors source and test files with zero dependencies, automatically running `<200ms` test-theater audits on test edits and targeted shadow-sandbox mutations on source edits.
+- **Full Hermetic Test Coverage (`tests/setup.test.ts`)**: Verifies all 5 auto-setup targets, non-destructive config merging, backups, `--dry-run`, `--uninstall`, and live `watch` mode (24 tests across 7 suites).
+
 ## [0.2.0] — 2026-12-25
 
 ### Fixed
