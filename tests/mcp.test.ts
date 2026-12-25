@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -93,6 +94,52 @@ describe("native MCP server & Live Web Studio", () => {
       assert.strictEqual(sarifJson.version, "2.1.0");
     } finally {
       await studio.close();
+    }
+  });
+
+  it("handles real spawned STDIO MCP transport (newline and Content-Length framing) cleanly", async () => {
+    const cliPath = path.resolve(process.cwd(), "dist", "cli.js");
+    const child = spawn(process.execPath, [cliPath, "mcp"], {
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+
+    try {
+      const stdoutChunks: string[] = [];
+      let stderrText = "";
+      child.stdout.setEncoding("utf8");
+      child.stderr.setEncoding("utf8");
+      child.stdout.on("data", (d: string) => stdoutChunks.push(d));
+      child.stderr.on("data", (d: string) => {
+        stderrText += d;
+      });
+
+      // 1. Send newline-delimited initialize + tools/list
+      child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 101, method: "initialize" }) + "\n");
+      child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 102, method: "tools/list" }) + "\n");
+
+      // 2. Send Content-Length framed ping
+      const pingBody = JSON.stringify({ jsonrpc: "2.0", id: 103, method: "ping" });
+      child.stdin.write(`Content-Length: ${Buffer.byteLength(pingBody, "utf8")}\r\n\r\n${pingBody}`);
+      child.stdin.end();
+
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("MCP stdio child timed out")), 5000);
+        child.on("close", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+
+      const out = stdoutChunks.join("");
+      assert.strictEqual(stderrText.trim(), "", "MCP server must not emit unexpected stderr");
+      assert.ok(out.includes('"id":101'), "expected initialize response");
+      assert.ok(out.includes('"name":"testbluff"'), "expected serverInfo.name");
+      assert.ok(out.includes('"id":102'), "expected tools/list response");
+      assert.ok(out.includes("testbluff_verify_kill"), "expected verify_kill tool");
+      assert.ok(out.includes("Content-Length:"), "expected Content-Length framed ping response");
+      assert.ok(out.includes('"id":103'), "expected ping response id 103");
+    } finally {
+      child.kill();
     }
   });
 });

@@ -126,7 +126,7 @@ const DEMO_PKG_JSON = `{
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/api.test.js"
   }
 }
 `;

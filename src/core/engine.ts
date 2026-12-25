@@ -18,7 +18,7 @@ import { SandboxPool, executeCommand } from "./sandbox.js";
 import { synthesizeKillTest } from "./synthesizer.js";
 import { auditRepositoryTheater } from "./theater.js";
 
-export const TESTBLUFF_VERSION = "0.1.1";
+export const TESTBLUFF_VERSION = "0.2.0";
 
 function computeVerdict(
   honestyScore: number,

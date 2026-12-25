@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -118,7 +119,6 @@ describe("shadow sandbox & mutation autopsy engine", () => {
 
       const report = await runAutopsy({
         rootDir: tmp,
-        runnerCommand: "python -m unittest discover -s .",
         concurrency: 2,
         maxMutants: 10,
       });
@@ -129,6 +129,106 @@ describe("shadow sandbox & mutation autopsy engine", () => {
       // Since test_pricing.py never tests amount <= 0 or is_vip=True, mutants MUST survive!
       assert.ok(report.summary.survived >= 2);
       assert.ok(report.survivors[0]!.suggestion!.code.includes("def test_"));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("scopes mutations strictly to git-diff lines and flags deleted assertions in real git repo", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "testbluff-gitdiff-"));
+    try {
+      const git = (args: string[]): void => {
+        execFileSync("git", args, { cwd: tmp, stdio: "ignore" });
+      };
+
+      fs.mkdirSync(path.join(tmp, "src"));
+      fs.mkdirSync(path.join(tmp, "tests"));
+      fs.writeFileSync(
+        path.join(tmp, "package.json"),
+        JSON.stringify({ name: "diff-pkg", type: "module", scripts: { test: "node --test tests/calc.test.js" } })
+      );
+      fs.writeFileSync(
+        path.join(tmp, "src", "calc.js"),
+        [
+          `export function add(a, b) {`,
+          `  return a + b;`,
+          `}`,
+          `export function discount(price, pct) {`,
+          `  return price;`,
+          `}`,
+        ].join("\n")
+      );
+      fs.writeFileSync(
+        path.join(tmp, "tests", "calc.test.js"),
+        [
+          `import { test } from "node:test";`,
+          `import assert from "node:assert/strict";`,
+          `import { add, discount } from "../src/calc.js";`,
+          `test("adds numbers", () => {`,
+          `  assert.strictEqual(add(2, 3), 5);`,
+          `  assert.strictEqual(add(10, 5), 15);`,
+          `});`,
+          `test("discount returns number", () => {`,
+          `  assert.strictEqual(discount(100, 10), 100);`,
+          `});`,
+        ].join("\n")
+      );
+
+      git(["init", "-b", "main"]);
+      git(["config", "user.name", "Test"]);
+      git(["config", "user.email", "test@example.com"]);
+      git(["add", "-A"]);
+      git(["commit", "-m", "init"]);
+
+      // Commit 2: change ONLY line 5 in src/calc.js AND delete an assertion in tests/calc.test.js
+      fs.writeFileSync(
+        path.join(tmp, "src", "calc.js"),
+        [
+          `export function add(a, b) {`,
+          `  return a + b;`,
+          `}`,
+          `export function discount(price, pct) {`,
+          `  if (pct > 50) throw new Error("cap");`,
+          `  return price - pct;`,
+          `}`,
+        ].join("\n")
+      );
+      fs.writeFileSync(
+        path.join(tmp, "tests", "calc.test.js"),
+        [
+          `import { test } from "node:test";`,
+          `import assert from "node:assert/strict";`,
+          `import { add, discount } from "../src/calc.js";`,
+          `test("adds numbers", () => {`,
+          `  assert.strictEqual(add(2, 3), 5);`,
+          `});`,
+          `test("discount subtracts pct", () => {`,
+          `  assert.strictEqual(discount(100, 10), 90);`,
+          `});`,
+        ].join("\n")
+      );
+      git(["add", "-A"]);
+      git(["commit", "-m", "feat: discount cap"]);
+
+      const report = await runAutopsy({
+        rootDir: tmp,
+        mode: "diff",
+        diffBase: "HEAD~1",
+        concurrency: 2,
+      });
+
+      assert.strictEqual(report.files.length, 1);
+      // Every mutant must come strictly from the modified lines (5..6), never untouched line 2!
+      const allLines = report.files[0]!.results.map((r) => r.mutant.line);
+      assert.ok(allLines.length >= 2);
+      assert.strictEqual(allLines.every((ln) => ln === 5 || ln === 6), true);
+      // Uncovered pct > 50 guard must survive
+      assert.ok(report.summary.survived >= 1);
+      // Deleted assertion in calc.test.js must trigger TH-009
+      assert.strictEqual(
+        report.theaterFindings.some((f) => f.ruleId === "TH-009"),
+        true
+      );
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

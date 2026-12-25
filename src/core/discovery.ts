@@ -228,23 +228,34 @@ export function detectRunner(rootDir: string, overrideCommand?: string): RunnerI
   }
 
   if (hasPyTests || hasPyProject) {
-    // Prefer pytest if installed, else python -m unittest
+    // Resolve cross-platform Python binary (`python3` on POSIX, `python` on Windows/conda)
+    let pyBin = "python";
+    for (const candidate of process.platform === "win32" ? ["python", "python3"] : ["python3", "python"]) {
+      try {
+        execFileSync(candidate, ["--version"], { cwd: rootDir, stdio: "ignore", timeout: 2500 });
+        pyBin = candidate;
+        break;
+      } catch {
+        // try next
+      }
+    }
+    // Prefer pytest if installed, else stdlib unittest
     try {
-      execFileSync("python", ["-m", "pytest", "--version"], {
+      execFileSync(pyBin, ["-m", "pytest", "--version"], {
         cwd: rootDir,
         stdio: "ignore",
         timeout: 3000,
       });
       return {
         name: "pytest",
-        command: "python -m pytest -q",
+        command: `${pyBin} -m pytest -q`,
         detectedFrom: "Python tests + pytest",
         language: "python",
       };
     } catch {
       return {
         name: "unittest",
-        command: "python -m unittest discover -s .",
+        command: `${pyBin} -m unittest discover -s .`,
         detectedFrom: "Python stdlib unittest",
         language: "python",
       };

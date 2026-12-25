@@ -2,6 +2,17 @@
 
 All notable changes to `testbluff` are documented in this file.
 
+## [0.2.0] — 2026-12-25
+
+### Fixed
+- **Windows + Node 20 Compatibility**: Replaced globbed `tests/*.test.js` runner scripts in `package.json` and the built-in `acme-payments-demo` fixture with explicit test file arguments so `node --test` passes identically on Node 20, 22, and 24 across Windows, macOS, and Linux.
+- **Cross-Platform Python Detection**: Auto-detects `python3` vs `python` dynamically across POSIX and Windows environments.
+- **GitHub Actions Modernization**: Upgraded CI workflow and reusable `action.yml` to `actions/checkout@v6` and `actions/setup-node@v6` (native Node 24 runner, zero deprecation warnings) across a 6-job OS × Node matrix (`ubuntu-latest` / `windows-latest` × Node `20`, `22`, `24`).
+
+### Added
+- **End-to-End Git-Diff Integration Test**: Verifies live diff-scoped mutation and `TH-009` deleted-assertion sabotage detection on a real git repository.
+- **Real Spawned STDIO MCP Transport Test**: Verifies newline-delimited and `Content-Length` framed JSON-RPC 2.0 handshakes over actual child-process stdin/stdout pipes.
+
 ## [0.1.1] — 2026-12-25
 
 ### Fixed
