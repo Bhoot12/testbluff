@@ -4,11 +4,16 @@
 
 <p align="center">
   <a href="https://github.com/Bhoot12/testbluff/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bhoot12/testbluff/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
+  <a href="https://bhoot12.github.io/testbluff/"><img src="https://img.shields.io/badge/Live%20Demo-Interactive%20Autopsy%20Studio-ff4757?style=flat-square" alt="Live Interactive Demo" /></a>
   <img src="https://img.shields.io/badge/runtime%20deps-0-22c55e?style=flat-square" alt="Zero Runtime Dependencies" />
   <img src="https://img.shields.io/badge/languages-JS%20%7C%20TS%20%7C%20Python-38bdf8?style=flat-square" alt="JS TS Python" />
-  <img src="https://img.shields.io/badge/MCP-Codex%20%7C%20Claude%20%7C%20Cursor-ff4757?style=flat-square" alt="MCP Ready" />
+  <img src="https://img.shields.io/badge/MCP-Codex%20%7C%20Claude%20%7C%20Cursor-a855f7?style=flat-square" alt="MCP Ready" />
   <img src="https://img.shields.io/badge/SARIF-2.1.0-f59e0b?style=flat-square" alt="SARIF 2.1.0" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-93a0b8?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="https://bhoot12.github.io/testbluff/"><strong>▶ Explore the Live Interactive Autopsy Demo (No Install Needed)</strong></a>
 </p>
 
 <h3 align="center">
@@ -34,6 +39,21 @@ Traditional mutation frameworks require heavy plugins, slow full-repo runs, and 
 - **Security-First Prioritization** — grades **Security Guard Proof** separately (`SEC_GUARD_BYPASS`, `SEC_THROW_DROP`, `SEC_EQ_INVERT`, `SEC_RETURN_FLIP`) alongside overall **Honesty Score**.
 - **14 Static Test-Theater & Git-Diff Sabotage Rules (`TH-001`–`TH-014`)** — runs in `<100ms` without executing a single test.
 - **Built for Humans AND Coding Agents** — Ships as a **CLI**, **Live Local Web Studio (SSE)**, **Single-File Interactive HTML Autopsy**, **SARIF 2.1.0**, **GitHub Action**, **Agent Skill (`SKILL.md`)**, and **Native STDIO MCP Server** for **OpenAI Codex CLI**, **Claude Code**, **Cursor**, and **Antigravity**.
+
+---
+
+## How `testbluff` Compares
+
+| Capability | Line Coverage (c8 / coverage.py) | Traditional Mutation Tools (Stryker / mutmut) | **`testbluff`** |
+| --- | :---: | :---: | :---: |
+| Proves tests actually fail when code breaks | ❌ | ✅ | ✅ |
+| Detects AI test theater (`expect(true).toBe(true)`, `catch {}`, zero-assert) | ❌ | ❌ | ✅ (`14` rules, `<100ms`) |
+| Catches PR git-diff sabotage (deleted/weakened assertions, `\|\| true`) | ❌ | ❌ | ✅ |
+| Security-guard prioritization (`isAdmin`, `throw`, auth bypass proof) | ❌ | ❌ | ✅ (`Security Proof` score) |
+| Zero runtime dependencies (`dependencies: {}`) & zero config | ❌ | ❌ | ✅ |
+| JS/TS **and** Python in one binary | ❌ | ❌ | ✅ |
+| Native STDIO MCP server + `SKILL.md` for Codex / Claude Code / Cursor | ❌ | ❌ | ✅ (`6` closed-loop tools) |
+| Interactive Live Web Studio + Single-File Offline HTML + SARIF 2.1.0 | ❌ | Partial | ✅ |
 
 ---
 

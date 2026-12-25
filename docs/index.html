@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TESTBLUFF — Test Honesty Autopsy Studio</title>
+<style>
+  :root {
+    --bg: #090b0f;
+    --surface: #11141c;
+    --surface-2: #171b26;
+    --surface-3: #1e2433;
+    --border: #252c3d;
+    --border-bright: #343e56;
+    --text: #eef1f7;
+    --text-muted: #93a0b8;
+    --text-dim: #64708a;
+    --crimson: #ff4757;
+    --crimson-bg: rgba(255, 71, 87, 0.12);
+    --crimson-border: rgba(255, 71, 87, 0.35);
+    --emerald: #22c55e;
+    --emerald-bg: rgba(34, 197, 94, 0.11);
+    --emerald-border: rgba(34, 197, 94, 0.32);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.12);
+    --amber-border: rgba(245, 158, 11, 0.34);
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.12);
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle engineering grid background */
+  body {
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(255, 71, 87, 0.08), transparent 36%),
+      radial-gradient(circle at 88% 4%, rgba(56, 189, 248, 0.07), transparent 34%),
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  }
+
+  .shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #ff4757 0%, #c81e3a 100%);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    box-shadow: 0 0 24px rgba(255, 71, 87, 0.35);
+    letter-spacing: -0.05em;
+  }
+  .brand-title {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-bright);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--cyan); }
+  .btn-primary {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #e83848; border-color: #ff6b78; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Verdict Hero Grid */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .gauge-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+  }
+  .gauge-wrap {
+    position: relative;
+    width: 184px;
+    height: 184px;
+    margin: 4px auto 12px;
+  }
+  .gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .gauge-value {
+    font-family: var(--mono);
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .gauge-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .verdict-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .verdict-BLUFFING { background: var(--crimson-bg); color: var(--crimson); border: 1px solid var(--crimson-border); }
+  .verdict-SUSPICIOUS { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .verdict-VERIFIED { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 15px;
+  }
+  .stat-k {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .stat-v {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 4px;
+    letter-spacing: -0.03em;
+  }
+  .stat-sub {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .meta-strip strong { color: var(--text); }
+
+  /* Live Studio Banner */
+  .live-bar {
+    display: none;
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--cyan);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .live-bar.active { display: block; }
+  .progress-track {
+    height: 7px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--crimson));
+    transition: width 0.2s ease;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.12s ease;
+  }
+  .tab:hover { color: var(--text); background: var(--surface-2); }
+  .tab.active {
+    color: var(--text);
+    background: var(--surface-2);
+    border-color: var(--border-bright);
+  }
+  .badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-red { background: var(--crimson-bg); color: var(--crimson); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-green { background: var(--emerald-bg); color: var(--emerald); }
+  .badge-cyan { background: var(--cyan-bg); color: var(--cyan); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .input, .select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-bright);
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--cyan); }
+  .input { min-width: 240px; flex: 1; max-width: 420px; }
+
+  /* Survivor Cards */
+  .survivor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .survivor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--crimson);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .survivor-card.sev-high { border-left-color: var(--amber); }
+  .survivor-card.sev-medium { border-left-color: var(--cyan); }
+  .survivor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    flex-wrap: wrap;
+  }
+  .survivor-head:hover { background: rgba(255,255,255,0.02); }
+  .survivor-meta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .sev-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .sev-tag.critical { background: var(--crimson); color: #fff; }
+  .sev-tag.high { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .sev-tag.medium { background: var(--cyan-bg); color: var(--cyan); }
+  .sev-tag.low { background: var(--surface-3); color: var(--text-muted); }
+
+  .diff-box {
+    margin: 0 16px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .diff-line {
+    padding: 6px 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .diff-old { background: rgba(255, 71, 87, 0.11); color: #ff8e98; }
+  .diff-new { background: rgba(34, 197, 94, 0.10); color: #7ef2a6; }
+
+  .survivor-body {
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .why-box {
+    padding: 12px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .kill-test-wrap {
+    position: relative;
+    background: #07090d;
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-x: auto;
+    color: #d7e3f7;
+  }
+  .kill-test-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* File Heatmap & Source Autopsy */
+  .autopsy-split {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .autopsy-split { grid-template-columns: 1fr; }
+  }
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .file-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .file-item:hover, .file-item.active {
+    border-color: var(--cyan);
+    background: var(--surface-2);
+  }
+  .file-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    margin-bottom: 7px;
+  }
+  .file-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+  .file-bar-fill { height: 100%; }
+
+  .code-viewer {
+    background: #080a0e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .code-viewer-head {
+    padding: 11px 15px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .code-lines {
+    max-height: 640px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .code-row {
+    display: grid;
+    grid-template-columns: 50px 26px minmax(0, 1fr);
+    padding: 0 12px 0 0;
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+  }
+  .code-row.has-survivor {
+    background: rgba(255, 71, 87, 0.13);
+    cursor: pointer;
+  }
+  .code-row.has-survivor:hover { background: rgba(255, 71, 87, 0.21); }
+  .code-row.all-killed {
+    background: rgba(34, 197, 94, 0.06);
+  }
+  .ln {
+    text-align: right;
+    padding-right: 10px;
+    color: var(--text-dim);
+    user-select: none;
+  }
+  .gutter-dot {
+    text-align: center;
+    font-weight: 800;
+  }
+  .code-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .inline-mutants {
+    background: var(--surface-2);
+    border-top: 1px solid var(--crimson-border);
+    border-bottom: 1px solid var(--crimson-border);
+    padding: 12px 16px;
+  }
+
+  /* Theater cards */
+  .theater-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .theater-card.sev-critical { border-left-color: var(--crimson); }
+  .theater-snippet {
+    margin: 8px 0;
+    padding: 8px 11px;
+    background: #07090d;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #fca5a5;
+    overflow-x: auto;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border-bright);
+    border-radius: 12px;
+    font-family: var(--mono);
+  }
+
+  .c-red { color: var(--crimson); }
+  .c-green { color: var(--emerald); }
+  .c-amber { color: var(--amber); }
+  .c-cyan { color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">TB</div>
+      <div>
+        <div class="brand-title">TESTBLUFF <span style="color:var(--text-dim);font-weight:400;font-size:12px;">AUTOPSY STUDIO</span></div>
+        <div class="brand-sub" id="subtitle">Your tests are green. Call their bluff.</div>
+      </div>
+    </div>
+    <div class="actions">
+      
+      <button class="btn" id="btnExportJson">↓ Export JSON</button>
+      <button class="btn" id="btnExportSarif">↓ Export SARIF 2.1</button>
+    </div>
+  </header>
+
+  <div class="live-bar" id="liveBar">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <span id="liveStatus">Initializing shadow sandboxes...</span>
+      <span id="liveCounter" style="color:var(--cyan);">0 / 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="liveFill"></div></div>
+  </div>
+
+  <section class="hero-grid" id="heroSection">
+    <div class="card gauge-card">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 180 180" width="184" height="184">
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#1e2433" stroke-width="14" />
+          <circle id="gaugeArc" cx="90" cy="90" r="76" fill="none" stroke="#ff4757" stroke-width="14"
+            stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="477.52"
+            transform="rotate(-90 90 90)" style="transition: stroke-dashoffset 0.7s ease, stroke 0.3s ease;" />
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-value" id="honestyVal">--%</div>
+          <div class="gauge-label">Honesty Score</div>
+        </div>
+      </div>
+      <div id="verdictPill" class="verdict-pill verdict-SUSPICIOUS">READY</div>
+      <div id="penaltyNote" style="margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--text-dim);"></div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div class="metrics-grid">
+          <div class="stat-tile">
+            <div class="stat-k">Surviving Bugs</div>
+            <div class="stat-v c-red" id="statSurvived">0</div>
+            <div class="stat-sub" id="statSurvivedSub">passed green tests</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-k">Mutants Killed</div>
+            <div class="stat-v c-green" id="statKilled">0</div>
+            <div class="stat-sub" id="statTotalSub">of 0 injected</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-k">Security Proof</div>
+            <div class="stat-v c-cyan" id="statSecurity">N/A</div>
+            <div class="stat-sub" id="statSecuritySub">guard mutations</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-k">Test Theater</div>
+            <div class="stat-v c-amber" id="statTheater">0</div>
+            <div class="stat-sub" id="statTheaterSub">fake-green patterns</div>
+          </div>
+        </div>
+      </div>
+      <div class="meta-strip" id="metaStrip">
+        <span>Mode: <strong id="metaMode">-</strong></span>
+        <span>Runner: <strong id="metaRunner">-</strong></span>
+        <span>Baseline: <strong id="metaBaseline">-</strong></span>
+        <span>Duration: <strong id="metaDuration">-</strong></span>
+        <span>Files: <strong id="metaFiles">-</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="survivors">Surviving Bugs <span class="badge badge-red" id="tabSurvCount">0</span></button>
+    <button class="tab" data-tab="autopsy">Code Autopsy <span class="badge badge-cyan" id="tabFileCount">0</span></button>
+    <button class="tab" data-tab="theater">AI Test Theater <span class="badge badge-amber" id="tabTheaterCount">0</span></button>
+  </nav>
+
+  <section class="panel active" id="panel-survivors">
+    <div class="toolbar">
+      <input class="input" id="searchInput" type="search" placeholder="Filter by file, symbol, operator, or code..." />
+      <select class="select" id="sevFilter">
+        <option value="all">All Severities</option>
+        <option value="critical">Critical Only</option>
+        <option value="high">High Only</option>
+        <option value="medium">Medium Only</option>
+      </select>
+      <select class="select" id="catFilter">
+        <option value="all">All Categories</option>
+        <option value="security">Security Guards</option>
+        <option value="boundary">Boundaries</option>
+        <option value="logic">Logic</option>
+        <option value="return">Returns</option>
+        <option value="async">Async</option>
+        <option value="arithmetic">Arithmetic</option>
+      </select>
+    </div>
+    <div class="survivor-list" id="survivorList"></div>
+  </section>
+
+  <section class="panel" id="panel-autopsy">
+    <div class="autopsy-split">
+      <div class="file-list" id="fileList"></div>
+      <div class="code-viewer" id="codeViewer">
+        <div class="empty-state">Select a file to inspect line-by-line surviving mutants.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-theater">
+    <div id="theaterList"></div>
+  </section>
+</div>
+
+<script>
+const IS_LIVE_STUDIO = false;
+let REPORT = {"version":"0.2.0","generatedAt":"2026-12-25T12:58:48.935Z","rootDir":"C:\\Users\\pc\\AppData\\Local\\Temp\\testbluff-demo-e6bacc44b2","mode":"demo","runner":{"name":"npm test","command":"npm test","detectedFrom":"package.json scripts.test","language":"js"},"summary":{"honestyScore":0,"securityScore":36.4,"theaterPenalty":35,"verdict":"BLUFFING","totalMutants":28,"killed":8,"survived":20,"timeout":0,"errors":0,"securityTotal":22,"securityKilled":8,"securitySurvived":14,"theaterCount":4,"theaterCritical":3,"theaterHigh":1,"theaterMedium":0,"baselineDurationMs":1511,"totalDurationMs":23233,"filesAnalyzed":3,"testFilesAudited":1},"files":[{"file":"src/rateLimit.js","language":"javascript","sourceLines":["// Sliding-Window API Rate Limiter","export function evaluateRateLimit(attempts, maxAttempts, isTrustedInternal) {","  if (isTrustedInternal) {","    return { allowed: true, remaining: maxAttempts };","  }","  if (attempts \u003e= maxAttempts) {","    return { allowed: false, remaining: 0 };","  }","  return {","    allowed: true,","    remaining: maxAttempts - attempts - 1,","  };","}",""],"totalMutants":3,"killed":0,"survived":3,"timeout":0,"errors":0,"honestyScore":0,"securityScore":null,"results":[{"mutant":{"id":"M-36693e9d","file":"src/rateLimit.js","language":"javascript","line":3,"column":7,"endColumn":24,"operator":"COND_FORCE_FALSE","category":"logic","severity":"high","enclosingSymbol":"evaluateRateLimit","originalLine":"  if (isTrustedInternal) {","mutatedLine":"  if (false) {","originalSlice":"isTrustedInternal","mutatedSlice":"false","description":"Forced branch condition `if (isTrustedInternal)` -\u003e `if (false)`"},"status":"survived","durationMs":2787,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.5858ms)\n✔ processes admin refund cleanly (0.5932ms)\n✔ smoke test refund edge cases (0.4722ms)\n✔ session access works for active admin (0.5577ms)\n✔ key rotation sanity check (0.6252ms)\n✔ rate limit allows first request (0.6202ms)\n﹣ rejects expired coupon over 50% (0.3756ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 416.3088","suggestion":{"mutantId":"M-36693e9d","title":"Kill M-36693e9d (COND_FORCE_FALSE) in evaluateRateLimit at src/rateLimit.js:3","explanation":"Mutating `isTrustedInternal` -\u003e `false` at src/rateLimit.js:3 left all tests passing.","targetTestFile":"tests/rateLimit.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { evaluateRateLimit } from \"../src/rateLimit.js\";\n\ntest(\"evaluateRateLimit catches mutation COND_FORCE_FALSE at src/rateLimit.js:3 (kills M-36693e9d)\", () =\u003e {\n  // Original: if (isTrustedInternal) {\n  // Survived: if (false) {\n  const actual = evaluateRateLimit(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-93025473","file":"src/rateLimit.js","language":"javascript","line":6,"column":7,"endColumn":30,"operator":"COND_FORCE_FALSE","category":"logic","severity":"high","enclosingSymbol":"evaluateRateLimit","originalLine":"  if (attempts \u003e= maxAttempts) {","mutatedLine":"  if (false) {","originalSlice":"attempts \u003e= maxAttempts","mutatedSlice":"false","description":"Forced branch condition `if (attempts \u003e= maxAttempts)` -\u003e `if (false)`"},"status":"survived","durationMs":2889,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.9734ms)\n✔ processes admin refund cleanly (0.5751ms)\n✔ smoke test refund edge cases (0.6586ms)\n✔ session access works for active admin (0.74ms)\n✔ key rotation sanity check (0.5437ms)\n✔ rate limit allows first request (0.6153ms)\n﹣ rejects expired coupon over 50% (0.4403ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 359.8715","suggestion":{"mutantId":"M-93025473","title":"Kill M-93025473 (COND_FORCE_FALSE) in evaluateRateLimit at src/rateLimit.js:6","explanation":"Mutating `attempts \u003e= maxAttempts` -\u003e `false` at src/rateLimit.js:6 left all tests passing.","targetTestFile":"tests/rateLimit.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { evaluateRateLimit } from \"../src/rateLimit.js\";\n\ntest(\"evaluateRateLimit catches mutation COND_FORCE_FALSE at src/rateLimit.js:6 (kills M-93025473)\", () =\u003e {\n  // Original: if (attempts \u003e= maxAttempts) {\n  // Survived: if (false) {\n  const actual = evaluateRateLimit(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-8f3ede3f","file":"src/rateLimit.js","language":"javascript","line":6,"column":16,"endColumn":18,"operator":"BOUNDARY_SHIFT","category":"boundary","severity":"high","enclosingSymbol":"evaluateRateLimit","originalLine":"  if (attempts \u003e= maxAttempts) {","mutatedLine":"  if (attempts \u003e maxAttempts) {","originalSlice":"\u003e=","mutatedSlice":"\u003e","description":"Off-by-one boundary flip `\u003e=` -\u003e `\u003e`"},"status":"survived","durationMs":2715,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.5038ms)\n✔ processes admin refund cleanly (0.5315ms)\n✔ smoke test refund edge cases (0.311ms)\n✔ session access works for active admin (0.586ms)\n✔ key rotation sanity check (0.7126ms)\n✔ rate limit allows first request (0.5002ms)\n﹣ rejects expired coupon over 50% (0.1988ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 334.9754","suggestion":{"mutantId":"M-8f3ede3f","title":"Kill M-8f3ede3f (BOUNDARY_SHIFT) in evaluateRateLimit at src/rateLimit.js:6","explanation":"Flipping `\u003e=` to `\u003e` in `evaluateRateLimit` went unnoticed. No test exercises the exact equality boundary.","targetTestFile":"tests/rateLimit.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { evaluateRateLimit } from \"../src/rateLimit.js\";\n\ntest(\"evaluateRateLimit handles exact boundary at src/rateLimit.js:6 (kills M-8f3ede3f)\", () =\u003e {\n  // Exercise exact equality case where `\u003e=` differs from `\u003e`\n  const result = evaluateRateLimit(/* exact boundary value */);\n  assert.deepStrictEqual(result, /* expected boundary result */);\n});"}}]},{"file":"src/billing.js","language":"javascript","sourceLines":["// Payment \u0026 Refund Engine (realistic billing module)","export function applyCouponDiscount(subtotalCents, coupon) {","  if (!coupon || coupon.expired) {","    return subtotalCents;","  }","  if (coupon.percent \u003e 50) {","    throw new Error(\"Coupon exceeds maximum 50% safety cap\");","  }","  const discount = Math.floor((subtotalCents * coupon.percent) / 100);","  return subtotalCents - discount;","}","","export function processRefund(account, amountCents, actor) {","  if (!actor || !actor.isAdmin) {","    throw new Error(\"Forbidden: admin role required for refunds\");","  }","  if (amountCents \u003c= 0) {","    throw new Error(\"Refund amount must be positive\");","  }","  if (amountCents \u003e account.balanceCents) {","    throw new Error(\"Insufficient balance for refund\");","  }","  return {","    ok: true,","    refundedCents: amountCents,","    remainingCents: account.balanceCents - amountCents,","  };","}",""],"totalMutants":11,"killed":1,"survived":10,"timeout":0,"errors":0,"honestyScore":9.1,"securityScore":11.1,"results":[{"mutant":{"id":"M-85442728","file":"src/billing.js","language":"javascript","line":3,"column":7,"endColumn":32,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (!coupon || coupon.expired) {","mutatedLine":"  if (false) {","originalSlice":"!coupon || coupon.expired","mutatedSlice":"false","description":"Bypassed security/guard check `if (!coupon || coupon.expired)` -\u003e `if (false)`","securityContext":"expired"},"status":"survived","durationMs":2290,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.1269ms)\n✔ processes admin refund cleanly (0.5718ms)\n✔ smoke test refund edge cases (0.4564ms)\n✔ session access works for active admin (0.5791ms)\n✔ key rotation sanity check (0.475ms)\n✔ rate limit allows first request (0.4344ms)\n﹣ rejects expired coupon over 50% (0.3777ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 442.9588","suggestion":{"mutantId":"M-85442728","title":"Kill M-85442728 (SEC_GUARD_BYPASS) in applyCouponDiscount at src/billing.js:3","explanation":"Security guard `!coupon || coupon.expired` in `applyCouponDiscount` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount enforces guard at src/billing.js:3 (kills M-85442728)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (!coupon || coupon.expired) {\n  assert.throws(() =\u003e {\n    applyCouponDiscount(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-7227ca4e","file":"src/billing.js","language":"javascript","line":3,"column":15,"endColumn":17,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (!coupon || coupon.expired) {","mutatedLine":"  if (!coupon \u0026\u0026 coupon.expired) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"expired"},"status":"survived","durationMs":2425,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.5777ms)\n✔ processes admin refund cleanly (0.5911ms)\n✔ smoke test refund edge cases (0.586ms)\n✔ session access works for active admin (0.7103ms)\n✔ key rotation sanity check (0.8168ms)\n✔ rate limit allows first request (0.5951ms)\n﹣ rejects expired coupon over 50% (0.7458ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 496.0554","suggestion":{"mutantId":"M-7227ca4e","title":"Kill M-7227ca4e (LOGIC_BOOL_SWAP) in applyCouponDiscount at src/billing.js:3","explanation":"Swapping `||` to `\u0026\u0026` in `applyCouponDiscount` survived. Add a test where one clause is true and the other is false.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount distinguishes || vs \u0026\u0026 at src/billing.js:3 (kills M-7227ca4e)\", () =\u003e {\n  // Provide input where left clause is TRUE and right clause is FALSE\n  const result = applyCouponDiscount(/* mixed-clause input */);\n  assert.deepStrictEqual(result, /* expected result under || */);\n});"}},{"mutant":{"id":"M-bc2cded8","file":"src/billing.js","language":"javascript","line":7,"column":5,"endColumn":62,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"applyCouponDiscount","originalLine":"    throw new Error(\"Coupon exceeds maximum 50% safety cap\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Coupon exceeds maximum 50% safety cap\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"error-guard"},"status":"survived","durationMs":2583,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2206ms)\n✔ processes admin refund cleanly (0.8297ms)\n✔ smoke test refund edge cases (0.4916ms)\n✔ session access works for active admin (0.6848ms)\n✔ key rotation sanity check (0.6701ms)\n✔ rate limit allows first request (0.4639ms)\n﹣ rejects expired coupon over 50% (0.3589ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 384.0652","suggestion":{"mutantId":"M-bc2cded8","title":"Kill M-bc2cded8 (SEC_THROW_DROP) in applyCouponDiscount at src/billing.js:7","explanation":"Removing `throw new Error(\"Coupon exceeds maximum 50% safety cap\");` in `applyCouponDiscount` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount enforces guard at src/billing.js:7 (kills M-bc2cded8)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Coupon exceeds maximum 50% safety cap\");\n  assert.throws(() =\u003e {\n    applyCouponDiscount(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-8d14ee71","file":"src/billing.js","language":"javascript","line":14,"column":7,"endColumn":31,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"  if (!actor || !actor.isAdmin) {","mutatedLine":"  if (false) {","originalSlice":"!actor || !actor.isAdmin","mutatedSlice":"false","description":"Bypassed security/guard check `if (!actor || !actor.isAdmin)` -\u003e `if (false)`","securityContext":"isAdmin"},"status":"survived","durationMs":2440,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.911ms)\n✔ processes admin refund cleanly (5.4973ms)\n✔ smoke test refund edge cases (0.6391ms)\n✔ session access works for active admin (1.2558ms)\n✔ key rotation sanity check (0.8651ms)\n✔ rate limit allows first request (0.6141ms)\n﹣ rejects expired coupon over 50% (0.4781ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 355.1335","suggestion":{"mutantId":"M-8d14ee71","title":"Kill M-8d14ee71 (SEC_GUARD_BYPASS) in processRefund at src/billing.js:14","explanation":"Security guard `!actor || !actor.isAdmin` in `processRefund` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:14 (kills M-8d14ee71)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (!actor || !actor.isAdmin) {\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-dff63c1d","file":"src/billing.js","language":"javascript","line":14,"column":14,"endColumn":16,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"  if (!actor || !actor.isAdmin) {","mutatedLine":"  if (!actor \u0026\u0026 !actor.isAdmin) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"isAdmin"},"status":"survived","durationMs":2664,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.1449ms)\n✔ processes admin refund cleanly (0.6347ms)\n✔ smoke test refund edge cases (0.4596ms)\n✔ session access works for active admin (0.6018ms)\n✔ key rotation sanity check (1.4371ms)\n✔ rate limit allows first request (0.5669ms)\n﹣ rejects expired coupon over 50% (0.3496ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 579.6234","suggestion":{"mutantId":"M-dff63c1d","title":"Kill M-dff63c1d (LOGIC_BOOL_SWAP) in processRefund at src/billing.js:14","explanation":"Swapping `||` to `\u0026\u0026` in `processRefund` survived. Add a test where one clause is true and the other is false.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund distinguishes || vs \u0026\u0026 at src/billing.js:14 (kills M-dff63c1d)\", () =\u003e {\n  // Provide input where left clause is TRUE and right clause is FALSE\n  const result = processRefund(/* mixed-clause input */);\n  assert.deepStrictEqual(result, /* expected result under || */);\n});"}},{"mutant":{"id":"M-bce380b1","file":"src/billing.js","language":"javascript","line":15,"column":5,"endColumn":67,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"    throw new Error(\"Forbidden: admin role required for refunds\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Forbidden: admin role required for refunds\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"admin"},"status":"survived","durationMs":2692,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (5.8969ms)\n✔ processes admin refund cleanly (0.6298ms)\n✔ smoke test refund edge cases (27.2058ms)\n✔ session access works for active admin (0.78ms)\n✔ key rotation sanity check (0.8538ms)\n✔ rate limit allows first request (0.6224ms)\n﹣ rejects expired coupon over 50% (0.401ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 655.389","suggestion":{"mutantId":"M-bce380b1","title":"Kill M-bce380b1 (SEC_THROW_DROP) in processRefund at src/billing.js:15","explanation":"Removing `throw new Error(\"Forbidden: admin role required for refunds\");` in `processRefund` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:15 (kills M-bce380b1)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Forbidden: admin role required for refunds\");\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-0a9649a6","file":"src/billing.js","language":"javascript","line":18,"column":5,"endColumn":55,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"    throw new Error(\"Refund amount must be positive\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Refund amount must be positive\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"Refund"},"status":"survived","durationMs":3794,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (5.5576ms)\n✔ processes admin refund cleanly (0.9274ms)\n✔ smoke test refund edge cases (2.3745ms)\n✔ session access works for active admin (0.6831ms)\n✔ key rotation sanity check (1.1715ms)\n✔ rate limit allows first request (0.9775ms)\n﹣ rejects expired coupon over 50% (0.511ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 925.6184","suggestion":{"mutantId":"M-0a9649a6","title":"Kill M-0a9649a6 (SEC_THROW_DROP) in processRefund at src/billing.js:18","explanation":"Removing `throw new Error(\"Refund amount must be positive\");` in `processRefund` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:18 (kills M-0a9649a6)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Refund amount must be positive\");\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-603814a3","file":"src/billing.js","language":"javascript","line":21,"column":5,"endColumn":56,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"    throw new Error(\"Insufficient balance for refund\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Insufficient balance for refund\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"balance"},"status":"survived","durationMs":4232,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (10.2051ms)\n✔ processes admin refund cleanly (0.6846ms)\n✔ smoke test refund edge cases (0.6135ms)\n✔ session access works for active admin (0.7511ms)\n✔ key rotation sanity check (0.6152ms)\n✔ rate limit allows first request (0.7514ms)\n﹣ rejects expired coupon over 50% (0.4472ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 917.9112","suggestion":{"mutantId":"M-603814a3","title":"Kill M-603814a3 (SEC_THROW_DROP) in processRefund at src/billing.js:21","explanation":"Removing `throw new Error(\"Insufficient balance for refund\");` in `processRefund` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:21 (kills M-603814a3)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Insufficient balance for refund\");\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-98e67ef6","file":"src/billing.js","language":"javascript","line":3,"column":7,"endColumn":32,"operator":"COND_FORCE_TRUE","category":"security","severity":"high","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (!coupon || coupon.expired) {","mutatedLine":"  if (true) {","originalSlice":"!coupon || coupon.expired","mutatedSlice":"true","description":"Forced branch condition `if (!coupon || coupon.expired)` -\u003e `if (true)`","securityContext":"expired"},"status":"killed","durationMs":2751,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✖ applies a valid 20% coupon (7.137ms)\n✔ processes admin refund cleanly (0.7122ms)\n✔ smoke test refund edge cases (0.555ms)\n✔ session access works for active admin (0.6698ms)\n✔ key rotation sanity check (0.5398ms)\n✔ rate limit allows first request (0.5073ms)\n﹣ rejects expired coupon over 50% (0.5241ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 413.8145\n\n✖ failing tests:\n\ntest at "},{"mutant":{"id":"M-ecdaf2b6","file":"src/billing.js","language":"javascript","line":4,"column":12,"endColumn":25,"operator":"RETURN_SABOTAGE","category":"return","severity":"high","enclosingSymbol":"applyCouponDiscount","originalLine":"    return subtotalCents;","mutatedLine":"    return undefined;","originalSlice":"subtotalCents","mutatedSlice":"undefined","description":"Sabotaged return value `return subtotalCents` -\u003e `return undefined`"},"status":"survived","durationMs":2815,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.4787ms)\n✔ processes admin refund cleanly (0.7273ms)\n✔ smoke test refund edge cases (0.5609ms)\n✔ session access works for active admin (0.6892ms)\n✔ key rotation sanity check (1.9804ms)\n✔ rate limit allows first request (0.5567ms)\n﹣ rejects expired coupon over 50% (0.5336ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 428.2797","suggestion":{"mutantId":"M-ecdaf2b6","title":"Kill M-ecdaf2b6 (RETURN_SABOTAGE) in applyCouponDiscount at src/billing.js:4","explanation":"Replacing the return value of `applyCouponDiscount` with `undefined` left all tests green. Assert the exact returned value/properties.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount catches mutation RETURN_SABOTAGE at src/billing.js:4 (kills M-ecdaf2b6)\", () =\u003e {\n  // Original: return subtotalCents;\n  // Survived: return undefined;\n  const actual = applyCouponDiscount(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-dc783de7","file":"src/billing.js","language":"javascript","line":6,"column":7,"endColumn":26,"operator":"COND_FORCE_FALSE","category":"logic","severity":"high","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (coupon.percent \u003e 50) {","mutatedLine":"  if (false) {","originalSlice":"coupon.percent \u003e 50","mutatedSlice":"false","description":"Forced branch condition `if (coupon.percent \u003e 50)` -\u003e `if (false)`"},"status":"survived","durationMs":2785,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.0024ms)\n✔ processes admin refund cleanly (0.6152ms)\n✔ smoke test refund edge cases (0.4551ms)\n✔ session access works for active admin (0.7675ms)\n✔ key rotation sanity check (0.3439ms)\n✔ rate limit allows first request (0.4298ms)\n﹣ rejects expired coupon over 50% (0.3663ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 367.2368","suggestion":{"mutantId":"M-dc783de7","title":"Kill M-dc783de7 (COND_FORCE_FALSE) in applyCouponDiscount at src/billing.js:6","explanation":"Mutating `coupon.percent \u003e 50` -\u003e `false` at src/billing.js:6 left all tests passing.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount catches mutation COND_FORCE_FALSE at src/billing.js:6 (kills M-dc783de7)\", () =\u003e {\n  // Original: if (coupon.percent \u003e 50) {\n  // Survived: if (false) {\n  const actual = applyCouponDiscount(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}}]},{"file":"src/auth.js","language":"javascript","sourceLines":["// RBAC \u0026 Session Token Validator","export function verifySessionAccess(session, requiredScope) {","  if (!session || session.revoked) {","    return false;","  }","  if (session.expiresAt \u003c= Date.now()) {","    return false;","  }","  if (session.role === \"admin\" || session.scopes.includes(requiredScope)) {","    return true;","  }","  return false;","}","","export function canRotateApiKey(user, keyOwnerId) {","  if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {","    throw new Error(\"Unauthorized key rotation\");","  }","  return true;","}",""],"totalMutants":14,"killed":7,"survived":7,"timeout":0,"errors":0,"honestyScore":50,"securityScore":53.8,"results":[{"mutant":{"id":"M-6347ce14","file":"src/auth.js","language":"javascript","line":3,"column":7,"endColumn":34,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (!session || session.revoked) {","mutatedLine":"  if (false) {","originalSlice":"!session || session.revoked","mutatedSlice":"false","description":"Bypassed security/guard check `if (!session || session.revoked)` -\u003e `if (false)`","securityContext":"session"},"status":"survived","durationMs":2327,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.7509ms)\n✔ processes admin refund cleanly (1.1028ms)\n✔ smoke test refund edge cases (1.98ms)\n✔ session access works for active admin (0.6679ms)\n✔ key rotation sanity check (0.5544ms)\n✔ rate limit allows first request (0.4901ms)\n﹣ rejects expired coupon over 50% (0.3463ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 451.8637","suggestion":{"mutantId":"M-6347ce14","title":"Kill M-6347ce14 (SEC_GUARD_BYPASS) in verifySessionAccess at src/auth.js:3","explanation":"Security guard `!session || session.revoked` in `verifySessionAccess` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess enforces guard at src/auth.js:3 (kills M-6347ce14)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (!session || session.revoked) {\n  assert.throws(() =\u003e {\n    verifySessionAccess(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-8ce54a7b","file":"src/auth.js","language":"javascript","line":3,"column":16,"endColumn":18,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (!session || session.revoked) {","mutatedLine":"  if (!session \u0026\u0026 session.revoked) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"session"},"status":"survived","durationMs":2341,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2102ms)\n✔ processes admin refund cleanly (0.7883ms)\n✔ smoke test refund edge cases (0.5381ms)\n✔ session access works for active admin (0.6598ms)\n✔ key rotation sanity check (0.6986ms)\n✔ rate limit allows first request (0.6757ms)\n﹣ rejects expired coupon over 50% (0.4216ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 460.6535","suggestion":{"mutantId":"M-8ce54a7b","title":"Kill M-8ce54a7b (LOGIC_BOOL_SWAP) in verifySessionAccess at src/auth.js:3","explanation":"Swapping `||` to `\u0026\u0026` in `verifySessionAccess` survived. Add a test where one clause is true and the other is false.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess distinguishes || vs \u0026\u0026 at src/auth.js:3 (kills M-8ce54a7b)\", () =\u003e {\n  // Provide input where left clause is TRUE and right clause is FALSE\n  const result = verifySessionAccess(/* mixed-clause input */);\n  assert.deepStrictEqual(result, /* expected result under || */);\n});"}},{"mutant":{"id":"M-9941e785","file":"src/auth.js","language":"javascript","line":6,"column":7,"endColumn":38,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.expiresAt \u003c= Date.now()) {","mutatedLine":"  if (false) {","originalSlice":"session.expiresAt \u003c= Date.now()","mutatedSlice":"false","description":"Bypassed security/guard check `if (session.expiresAt \u003c= Date.now())` -\u003e `if (false)`","securityContext":"session"},"status":"survived","durationMs":2565,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2892ms)\n✔ processes admin refund cleanly (0.6429ms)\n✔ smoke test refund edge cases (0.503ms)\n✔ session access works for active admin (0.6284ms)\n✔ key rotation sanity check (0.5608ms)\n✔ rate limit allows first request (0.5191ms)\n﹣ rejects expired coupon over 50% (0.4011ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 362.442","suggestion":{"mutantId":"M-9941e785","title":"Kill M-9941e785 (SEC_GUARD_BYPASS) in verifySessionAccess at src/auth.js:6","explanation":"Security guard `session.expiresAt \u003c= Date.now()` in `verifySessionAccess` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess enforces guard at src/auth.js:6 (kills M-9941e785)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (session.expiresAt \u003c= Date.now()) {\n  assert.throws(() =\u003e {\n    verifySessionAccess(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-56ad24fe","file":"src/auth.js","language":"javascript","line":6,"column":25,"endColumn":27,"operator":"BOUNDARY_SHIFT","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.expiresAt \u003c= Date.now()) {","mutatedLine":"  if (session.expiresAt \u003c Date.now()) {","originalSlice":"\u003c=","mutatedSlice":"\u003c","description":"Off-by-one boundary flip `\u003c=` -\u003e `\u003c`","securityContext":"session"},"status":"survived","durationMs":2493,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.1275ms)\n✔ processes admin refund cleanly (0.6753ms)\n✔ smoke test refund edge cases (0.8084ms)\n✔ session access works for active admin (0.6919ms)\n✔ key rotation sanity check (0.6985ms)\n✔ rate limit allows first request (0.46ms)\n﹣ rejects expired coupon over 50% (0.3235ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 339.0883","suggestion":{"mutantId":"M-56ad24fe","title":"Kill M-56ad24fe (BOUNDARY_SHIFT) in verifySessionAccess at src/auth.js:6","explanation":"Flipping `\u003c=` to `\u003c` in `verifySessionAccess` went unnoticed. No test exercises the exact equality boundary.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess handles exact boundary at src/auth.js:6 (kills M-56ad24fe)\", () =\u003e {\n  // Exercise exact equality case where `\u003c=` differs from `\u003c`\n  const result = verifySessionAccess(/* exact boundary value */);\n  assert.deepStrictEqual(result, /* expected boundary result */);\n});"}},{"mutant":{"id":"M-eada709c","file":"src/auth.js","language":"javascript","line":9,"column":7,"endColumn":73,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.role === \"admin\" || session.scopes.includes(requiredScope)) {","mutatedLine":"  if (false) {","originalSlice":"session.role === \"admin\" || session.scopes.includes(requiredScope)","mutatedSlice":"false","description":"Bypassed security/guard check `if (session.role === \"admin\" || session.scopes.includes(requiredScope))` -\u003e `if (false)`","securityContext":"session"},"status":"killed","durationMs":2778,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2852ms)\n✔ processes admin refund cleanly (0.8923ms)\n✔ smoke test refund edge cases (0.5075ms)\n✖ session access works for active admin (19.8257ms)\n✔ key rotation sanity check (0.7025ms)\n✔ rate limit allows first request (0.608ms)\n﹣ rejects expired coupon over 50% (0.6964ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 699.8056\n\n✖ failing tests:\n\ntest a"},{"mutant":{"id":"M-5829abcc","file":"src/auth.js","language":"javascript","line":9,"column":20,"endColumn":23,"operator":"SEC_EQ_INVERT","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.role === \"admin\" || session.scopes.includes(requiredScope)) {","mutatedLine":"  if (session.role !== \"admin\" || session.scopes.includes(requiredScope)) {","originalSlice":"===","mutatedSlice":"!==","description":"Inverted equality operator `===` -\u003e `!==`","securityContext":"session"},"status":"killed","durationMs":2742,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (13.0636ms)\n✔ processes admin refund cleanly (0.5557ms)\n✔ smoke test refund edge cases (0.8177ms)\n✖ session access works for active admin (25.435ms)\n✔ key rotation sanity check (0.6897ms)\n✔ rate limit allows first request (0.6155ms)\n﹣ rejects expired coupon over 50% (0.3037ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 694.4773\n\n✖ failing tests:\n\ntest "},{"mutant":{"id":"M-fae666ca","file":"src/auth.js","language":"javascript","line":9,"column":32,"endColumn":34,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.role === \"admin\" || session.scopes.includes(requiredScope)) {","mutatedLine":"  if (session.role === \"admin\" \u0026\u0026 session.scopes.includes(requiredScope)) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"session"},"status":"killed","durationMs":3840,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (6.3227ms)\n✔ processes admin refund cleanly (0.8249ms)\n✔ smoke test refund edge cases (1.0114ms)\n✖ session access works for active admin (12.3454ms)\n✔ key rotation sanity check (0.7254ms)\n✔ rate limit allows first request (0.8819ms)\n﹣ rejects expired coupon over 50% (0.4706ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 822.1388\n\n✖ failing tests:\n\ntest "},{"mutant":{"id":"M-c3457db6","file":"src/auth.js","language":"javascript","line":16,"column":7,"endColumn":46,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"canRotateApiKey","originalLine":"  if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {","mutatedLine":"  if (false) {","originalSlice":"user.id !== keyOwnerId \u0026\u0026 !user.isAdmin","mutatedSlice":"false","description":"Bypassed security/guard check `if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin)` -\u003e `if (false)`","securityContext":"isAdmin"},"status":"survived","durationMs":3973,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (7.7265ms)\n✔ processes admin refund cleanly (1.5476ms)\n✔ smoke test refund edge cases (1.7688ms)\n✔ session access works for active admin (2.0466ms)\n✔ key rotation sanity check (0.6932ms)\n✔ rate limit allows first request (0.8209ms)\n﹣ rejects expired coupon over 50% (0.6485ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 685.5289","suggestion":{"mutantId":"M-c3457db6","title":"Kill M-c3457db6 (SEC_GUARD_BYPASS) in canRotateApiKey at src/auth.js:16","explanation":"Security guard `user.id !== keyOwnerId \u0026\u0026 !user.isAdmin` in `canRotateApiKey` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { canRotateApiKey } from \"../src/auth.js\";\n\ntest(\"canRotateApiKey enforces guard at src/auth.js:16 (kills M-c3457db6)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {\n  assert.throws(() =\u003e {\n    canRotateApiKey(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-06e8f52a","file":"src/auth.js","language":"javascript","line":16,"column":15,"endColumn":18,"operator":"SEC_EQ_INVERT","category":"security","severity":"critical","enclosingSymbol":"canRotateApiKey","originalLine":"  if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {","mutatedLine":"  if (user.id === keyOwnerId \u0026\u0026 !user.isAdmin) {","originalSlice":"!==","mutatedSlice":"===","description":"Inverted equality operator `!==` -\u003e `===`","securityContext":"isAdmin"},"status":"killed","durationMs":4290,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.0598ms)\n✔ processes admin refund cleanly (0.7328ms)\n✔ smoke test refund edge cases (0.5125ms)\n✔ session access works for active admin (0.5126ms)\n✖ key rotation sanity check (0.7276ms)\n✔ rate limit allows first request (0.5229ms)\n﹣ rejects expired coupon over 50% (0.3474ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 424.9279\n\n✖ failing tests:\n\ntest a"},{"mutant":{"id":"M-baa4c459","file":"src/auth.js","language":"javascript","line":16,"column":30,"endColumn":32,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"canRotateApiKey","originalLine":"  if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {","mutatedLine":"  if (user.id !== keyOwnerId || !user.isAdmin) {","originalSlice":"\u0026\u0026","mutatedSlice":"||","description":"Swapped logical operator `\u0026\u0026` -\u003e `||`","securityContext":"isAdmin"},"status":"killed","durationMs":4426,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (5.2211ms)\n✔ processes admin refund cleanly (0.6041ms)\n✔ smoke test refund edge cases (0.4757ms)\n✔ session access works for active admin (0.5645ms)\n✖ key rotation sanity check (0.7421ms)\n✔ rate limit allows first request (0.5661ms)\n﹣ rejects expired coupon over 50% (0.3728ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 548.1347\n\n✖ failing tests:\n\ntest a"},{"mutant":{"id":"M-2267f2f2","file":"src/auth.js","language":"javascript","line":17,"column":5,"endColumn":50,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"canRotateApiKey","originalLine":"    throw new Error(\"Unauthorized key rotation\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Unauthorized key rotation\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"error-guard"},"status":"survived","durationMs":4171,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.8701ms)\n✔ processes admin refund cleanly (0.5014ms)\n✔ smoke test refund edge cases (0.3924ms)\n✔ session access works for active admin (3.5742ms)\n✔ key rotation sanity check (0.6273ms)\n✔ rate limit allows first request (0.9205ms)\n﹣ rejects expired coupon over 50% (0.6405ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 529.2859","suggestion":{"mutantId":"M-2267f2f2","title":"Kill M-2267f2f2 (SEC_THROW_DROP) in canRotateApiKey at src/auth.js:17","explanation":"Removing `throw new Error(\"Unauthorized key rotation\");` in `canRotateApiKey` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { canRotateApiKey } from \"../src/auth.js\";\n\ntest(\"canRotateApiKey enforces guard at src/auth.js:17 (kills M-2267f2f2)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Unauthorized key rotation\");\n  assert.throws(() =\u003e {\n    canRotateApiKey(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-a2e2fb8d","file":"src/auth.js","language":"javascript","line":3,"column":7,"endColumn":34,"operator":"COND_FORCE_TRUE","category":"security","severity":"high","enclosingSymbol":"verifySessionAccess","originalLine":"  if (!session || session.revoked) {","mutatedLine":"  if (true) {","originalSlice":"!session || session.revoked","mutatedSlice":"true","description":"Forced branch condition `if (!session || session.revoked)` -\u003e `if (true)`","securityContext":"session"},"status":"killed","durationMs":3802,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.0955ms)\n✔ processes admin refund cleanly (0.7114ms)\n✔ smoke test refund edge cases (1.0428ms)\n✖ session access works for active admin (3.623ms)\n✔ key rotation sanity check (0.7407ms)\n✔ rate limit allows first request (1.0371ms)\n﹣ rejects expired coupon over 50% (1.1279ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 414.1413\n\n✖ failing tests:\n\ntest at"},{"mutant":{"id":"M-62fac043","file":"src/auth.js","language":"javascript","line":4,"column":12,"endColumn":17,"operator":"RETURN_BOOL_FLIP","category":"return","severity":"high","enclosingSymbol":"verifySessionAccess","originalLine":"    return false;","mutatedLine":"    return true;","originalSlice":"false","mutatedSlice":"true","description":"Flipped boolean return `return false` -\u003e `return true`"},"status":"survived","durationMs":2777,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (4.0632ms)\n✔ processes admin refund cleanly (0.671ms)\n✔ smoke test refund edge cases (0.7203ms)\n✔ session access works for active admin (0.7732ms)\n✔ key rotation sanity check (0.6301ms)\n✔ rate limit allows first request (0.581ms)\n﹣ rejects expired coupon over 50% (0.4547ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 389.7094","suggestion":{"mutantId":"M-62fac043","title":"Kill M-62fac043 (RETURN_BOOL_FLIP) in verifySessionAccess at src/auth.js:4","explanation":"Flipping the boolean return in `verifySessionAccess` (`false` -\u003e `true`) did not break any test.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess catches mutation RETURN_BOOL_FLIP at src/auth.js:4 (kills M-62fac043)\", () =\u003e {\n  // Original: return false;\n  // Survived: return true;\n  const actual = verifySessionAccess(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-ca162d10","file":"src/auth.js","language":"javascript","line":6,"column":7,"endColumn":38,"operator":"COND_FORCE_TRUE","category":"security","severity":"high","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.expiresAt \u003c= Date.now()) {","mutatedLine":"  if (true) {","originalSlice":"session.expiresAt \u003c= Date.now()","mutatedSlice":"true","description":"Forced branch condition `if (session.expiresAt \u003c= Date.now())` -\u003e `if (true)`","securityContext":"session"},"status":"killed","durationMs":2850,"exitCode":1,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.8841ms)\n✔ processes admin refund cleanly (0.5776ms)\n✔ smoke test refund edge cases (0.4703ms)\n✖ session access works for active admin (2.882ms)\n✔ key rotation sanity check (0.5064ms)\n✔ rate limit allows first request (0.3362ms)\n﹣ rejects expired coupon over 50% (0.3711ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 375.0179\n\n✖ failing tests:\n\ntest at"}]}],"theaterFindings":[{"id":"TH-004-e8956811","ruleId":"TH-004","ruleName":"Swallowed Exception in Test","severity":"critical","file":"tests/api.test.js","line":25,"message":"Empty `catch {}` block swallows runtime exceptions so broken code still passes.","snippet":"} catch {}","remediation":"Use `assert.rejects` / `expect(...).rejects.toThrow()` or assert on the specific error type and message."},{"id":"TH-002-5b422a6b","ruleId":"TH-002","ruleName":"Tautological Assertion","severity":"critical","file":"tests/api.test.js","line":39,"message":"Assertion compares a value against itself or asserts a constant `true` — it can never fail.","snippet":"assert.strictEqual(true, true);","remediation":"Assert the actual output of the unit under test against an independently computed expected value."},{"id":"TH-005-86816dd2","ruleId":"TH-005","ruleName":"Skipped or Disabled Test","severity":"high","file":"tests/api.test.js","line":47,"message":"Disabled or skipped test silently hides failing behavior behind a green build.","snippet":"test.skip(\"rejects expired coupon over 50%\", () =\u003e {","remediation":"Re-enable the test or fix the underlying defect instead of skipping it."},{"id":"TH-001-72f3825a","ruleId":"TH-001","ruleName":"Zero-Assertion Test","severity":"critical","file":"tests/api.test.js","line":21,"testName":"smoke test refund edge cases","message":"Test \"smoke test refund edge cases\" executes code without a single assertion — green even when output is completely wrong.","snippet":"test(\"smoke test refund edge cases\", () =\u003e {","remediation":"Add explicit assertions verifying the exact return value, state change, or error."}],"survivors":[{"mutant":{"id":"M-6347ce14","file":"src/auth.js","language":"javascript","line":3,"column":7,"endColumn":34,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (!session || session.revoked) {","mutatedLine":"  if (false) {","originalSlice":"!session || session.revoked","mutatedSlice":"false","description":"Bypassed security/guard check `if (!session || session.revoked)` -\u003e `if (false)`","securityContext":"session"},"status":"survived","durationMs":2327,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.7509ms)\n✔ processes admin refund cleanly (1.1028ms)\n✔ smoke test refund edge cases (1.98ms)\n✔ session access works for active admin (0.6679ms)\n✔ key rotation sanity check (0.5544ms)\n✔ rate limit allows first request (0.4901ms)\n﹣ rejects expired coupon over 50% (0.3463ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 451.8637","suggestion":{"mutantId":"M-6347ce14","title":"Kill M-6347ce14 (SEC_GUARD_BYPASS) in verifySessionAccess at src/auth.js:3","explanation":"Security guard `!session || session.revoked` in `verifySessionAccess` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess enforces guard at src/auth.js:3 (kills M-6347ce14)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (!session || session.revoked) {\n  assert.throws(() =\u003e {\n    verifySessionAccess(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-8ce54a7b","file":"src/auth.js","language":"javascript","line":3,"column":16,"endColumn":18,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (!session || session.revoked) {","mutatedLine":"  if (!session \u0026\u0026 session.revoked) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"session"},"status":"survived","durationMs":2341,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2102ms)\n✔ processes admin refund cleanly (0.7883ms)\n✔ smoke test refund edge cases (0.5381ms)\n✔ session access works for active admin (0.6598ms)\n✔ key rotation sanity check (0.6986ms)\n✔ rate limit allows first request (0.6757ms)\n﹣ rejects expired coupon over 50% (0.4216ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 460.6535","suggestion":{"mutantId":"M-8ce54a7b","title":"Kill M-8ce54a7b (LOGIC_BOOL_SWAP) in verifySessionAccess at src/auth.js:3","explanation":"Swapping `||` to `\u0026\u0026` in `verifySessionAccess` survived. Add a test where one clause is true and the other is false.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess distinguishes || vs \u0026\u0026 at src/auth.js:3 (kills M-8ce54a7b)\", () =\u003e {\n  // Provide input where left clause is TRUE and right clause is FALSE\n  const result = verifySessionAccess(/* mixed-clause input */);\n  assert.deepStrictEqual(result, /* expected result under || */);\n});"}},{"mutant":{"id":"M-56ad24fe","file":"src/auth.js","language":"javascript","line":6,"column":25,"endColumn":27,"operator":"BOUNDARY_SHIFT","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.expiresAt \u003c= Date.now()) {","mutatedLine":"  if (session.expiresAt \u003c Date.now()) {","originalSlice":"\u003c=","mutatedSlice":"\u003c","description":"Off-by-one boundary flip `\u003c=` -\u003e `\u003c`","securityContext":"session"},"status":"survived","durationMs":2493,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.1275ms)\n✔ processes admin refund cleanly (0.6753ms)\n✔ smoke test refund edge cases (0.8084ms)\n✔ session access works for active admin (0.6919ms)\n✔ key rotation sanity check (0.6985ms)\n✔ rate limit allows first request (0.46ms)\n﹣ rejects expired coupon over 50% (0.3235ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 339.0883","suggestion":{"mutantId":"M-56ad24fe","title":"Kill M-56ad24fe (BOUNDARY_SHIFT) in verifySessionAccess at src/auth.js:6","explanation":"Flipping `\u003c=` to `\u003c` in `verifySessionAccess` went unnoticed. No test exercises the exact equality boundary.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess handles exact boundary at src/auth.js:6 (kills M-56ad24fe)\", () =\u003e {\n  // Exercise exact equality case where `\u003c=` differs from `\u003c`\n  const result = verifySessionAccess(/* exact boundary value */);\n  assert.deepStrictEqual(result, /* expected boundary result */);\n});"}},{"mutant":{"id":"M-9941e785","file":"src/auth.js","language":"javascript","line":6,"column":7,"endColumn":38,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"verifySessionAccess","originalLine":"  if (session.expiresAt \u003c= Date.now()) {","mutatedLine":"  if (false) {","originalSlice":"session.expiresAt \u003c= Date.now()","mutatedSlice":"false","description":"Bypassed security/guard check `if (session.expiresAt \u003c= Date.now())` -\u003e `if (false)`","securityContext":"session"},"status":"survived","durationMs":2565,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2892ms)\n✔ processes admin refund cleanly (0.6429ms)\n✔ smoke test refund edge cases (0.503ms)\n✔ session access works for active admin (0.6284ms)\n✔ key rotation sanity check (0.5608ms)\n✔ rate limit allows first request (0.5191ms)\n﹣ rejects expired coupon over 50% (0.4011ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 362.442","suggestion":{"mutantId":"M-9941e785","title":"Kill M-9941e785 (SEC_GUARD_BYPASS) in verifySessionAccess at src/auth.js:6","explanation":"Security guard `session.expiresAt \u003c= Date.now()` in `verifySessionAccess` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess enforces guard at src/auth.js:6 (kills M-9941e785)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (session.expiresAt \u003c= Date.now()) {\n  assert.throws(() =\u003e {\n    verifySessionAccess(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-c3457db6","file":"src/auth.js","language":"javascript","line":16,"column":7,"endColumn":46,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"canRotateApiKey","originalLine":"  if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {","mutatedLine":"  if (false) {","originalSlice":"user.id !== keyOwnerId \u0026\u0026 !user.isAdmin","mutatedSlice":"false","description":"Bypassed security/guard check `if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin)` -\u003e `if (false)`","securityContext":"isAdmin"},"status":"survived","durationMs":3973,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (7.7265ms)\n✔ processes admin refund cleanly (1.5476ms)\n✔ smoke test refund edge cases (1.7688ms)\n✔ session access works for active admin (2.0466ms)\n✔ key rotation sanity check (0.6932ms)\n✔ rate limit allows first request (0.8209ms)\n﹣ rejects expired coupon over 50% (0.6485ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 685.5289","suggestion":{"mutantId":"M-c3457db6","title":"Kill M-c3457db6 (SEC_GUARD_BYPASS) in canRotateApiKey at src/auth.js:16","explanation":"Security guard `user.id !== keyOwnerId \u0026\u0026 !user.isAdmin` in `canRotateApiKey` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { canRotateApiKey } from \"../src/auth.js\";\n\ntest(\"canRotateApiKey enforces guard at src/auth.js:16 (kills M-c3457db6)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) {\n  assert.throws(() =\u003e {\n    canRotateApiKey(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-2267f2f2","file":"src/auth.js","language":"javascript","line":17,"column":5,"endColumn":50,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"canRotateApiKey","originalLine":"    throw new Error(\"Unauthorized key rotation\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Unauthorized key rotation\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"error-guard"},"status":"survived","durationMs":4171,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.8701ms)\n✔ processes admin refund cleanly (0.5014ms)\n✔ smoke test refund edge cases (0.3924ms)\n✔ session access works for active admin (3.5742ms)\n✔ key rotation sanity check (0.6273ms)\n✔ rate limit allows first request (0.9205ms)\n﹣ rejects expired coupon over 50% (0.6405ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 529.2859","suggestion":{"mutantId":"M-2267f2f2","title":"Kill M-2267f2f2 (SEC_THROW_DROP) in canRotateApiKey at src/auth.js:17","explanation":"Removing `throw new Error(\"Unauthorized key rotation\");` in `canRotateApiKey` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { canRotateApiKey } from \"../src/auth.js\";\n\ntest(\"canRotateApiKey enforces guard at src/auth.js:17 (kills M-2267f2f2)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Unauthorized key rotation\");\n  assert.throws(() =\u003e {\n    canRotateApiKey(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-85442728","file":"src/billing.js","language":"javascript","line":3,"column":7,"endColumn":32,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (!coupon || coupon.expired) {","mutatedLine":"  if (false) {","originalSlice":"!coupon || coupon.expired","mutatedSlice":"false","description":"Bypassed security/guard check `if (!coupon || coupon.expired)` -\u003e `if (false)`","securityContext":"expired"},"status":"survived","durationMs":2290,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.1269ms)\n✔ processes admin refund cleanly (0.5718ms)\n✔ smoke test refund edge cases (0.4564ms)\n✔ session access works for active admin (0.5791ms)\n✔ key rotation sanity check (0.475ms)\n✔ rate limit allows first request (0.4344ms)\n﹣ rejects expired coupon over 50% (0.3777ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 442.9588","suggestion":{"mutantId":"M-85442728","title":"Kill M-85442728 (SEC_GUARD_BYPASS) in applyCouponDiscount at src/billing.js:3","explanation":"Security guard `!coupon || coupon.expired` in `applyCouponDiscount` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount enforces guard at src/billing.js:3 (kills M-85442728)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (!coupon || coupon.expired) {\n  assert.throws(() =\u003e {\n    applyCouponDiscount(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-7227ca4e","file":"src/billing.js","language":"javascript","line":3,"column":15,"endColumn":17,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (!coupon || coupon.expired) {","mutatedLine":"  if (!coupon \u0026\u0026 coupon.expired) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"expired"},"status":"survived","durationMs":2425,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.5777ms)\n✔ processes admin refund cleanly (0.5911ms)\n✔ smoke test refund edge cases (0.586ms)\n✔ session access works for active admin (0.7103ms)\n✔ key rotation sanity check (0.8168ms)\n✔ rate limit allows first request (0.5951ms)\n﹣ rejects expired coupon over 50% (0.7458ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 496.0554","suggestion":{"mutantId":"M-7227ca4e","title":"Kill M-7227ca4e (LOGIC_BOOL_SWAP) in applyCouponDiscount at src/billing.js:3","explanation":"Swapping `||` to `\u0026\u0026` in `applyCouponDiscount` survived. Add a test where one clause is true and the other is false.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount distinguishes || vs \u0026\u0026 at src/billing.js:3 (kills M-7227ca4e)\", () =\u003e {\n  // Provide input where left clause is TRUE and right clause is FALSE\n  const result = applyCouponDiscount(/* mixed-clause input */);\n  assert.deepStrictEqual(result, /* expected result under || */);\n});"}},{"mutant":{"id":"M-bc2cded8","file":"src/billing.js","language":"javascript","line":7,"column":5,"endColumn":62,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"applyCouponDiscount","originalLine":"    throw new Error(\"Coupon exceeds maximum 50% safety cap\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Coupon exceeds maximum 50% safety cap\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"error-guard"},"status":"survived","durationMs":2583,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.2206ms)\n✔ processes admin refund cleanly (0.8297ms)\n✔ smoke test refund edge cases (0.4916ms)\n✔ session access works for active admin (0.6848ms)\n✔ key rotation sanity check (0.6701ms)\n✔ rate limit allows first request (0.4639ms)\n﹣ rejects expired coupon over 50% (0.3589ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 384.0652","suggestion":{"mutantId":"M-bc2cded8","title":"Kill M-bc2cded8 (SEC_THROW_DROP) in applyCouponDiscount at src/billing.js:7","explanation":"Removing `throw new Error(\"Coupon exceeds maximum 50% safety cap\");` in `applyCouponDiscount` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount enforces guard at src/billing.js:7 (kills M-bc2cded8)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Coupon exceeds maximum 50% safety cap\");\n  assert.throws(() =\u003e {\n    applyCouponDiscount(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-8d14ee71","file":"src/billing.js","language":"javascript","line":14,"column":7,"endColumn":31,"operator":"SEC_GUARD_BYPASS","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"  if (!actor || !actor.isAdmin) {","mutatedLine":"  if (false) {","originalSlice":"!actor || !actor.isAdmin","mutatedSlice":"false","description":"Bypassed security/guard check `if (!actor || !actor.isAdmin)` -\u003e `if (false)`","securityContext":"isAdmin"},"status":"survived","durationMs":2440,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.911ms)\n✔ processes admin refund cleanly (5.4973ms)\n✔ smoke test refund edge cases (0.6391ms)\n✔ session access works for active admin (1.2558ms)\n✔ key rotation sanity check (0.8651ms)\n✔ rate limit allows first request (0.6141ms)\n﹣ rejects expired coupon over 50% (0.4781ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 355.1335","suggestion":{"mutantId":"M-8d14ee71","title":"Kill M-8d14ee71 (SEC_GUARD_BYPASS) in processRefund at src/billing.js:14","explanation":"Security guard `!actor || !actor.isAdmin` in `processRefund` was forced to `false`, yet every test stayed green. Unauthorized or invalid input is not asserted to fail.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:14 (kills M-8d14ee71)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: if (!actor || !actor.isAdmin) {\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-dff63c1d","file":"src/billing.js","language":"javascript","line":14,"column":14,"endColumn":16,"operator":"LOGIC_BOOL_SWAP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"  if (!actor || !actor.isAdmin) {","mutatedLine":"  if (!actor \u0026\u0026 !actor.isAdmin) {","originalSlice":"||","mutatedSlice":"\u0026\u0026","description":"Swapped logical operator `||` -\u003e `\u0026\u0026`","securityContext":"isAdmin"},"status":"survived","durationMs":2664,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.1449ms)\n✔ processes admin refund cleanly (0.6347ms)\n✔ smoke test refund edge cases (0.4596ms)\n✔ session access works for active admin (0.6018ms)\n✔ key rotation sanity check (1.4371ms)\n✔ rate limit allows first request (0.5669ms)\n﹣ rejects expired coupon over 50% (0.3496ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 579.6234","suggestion":{"mutantId":"M-dff63c1d","title":"Kill M-dff63c1d (LOGIC_BOOL_SWAP) in processRefund at src/billing.js:14","explanation":"Swapping `||` to `\u0026\u0026` in `processRefund` survived. Add a test where one clause is true and the other is false.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund distinguishes || vs \u0026\u0026 at src/billing.js:14 (kills M-dff63c1d)\", () =\u003e {\n  // Provide input where left clause is TRUE and right clause is FALSE\n  const result = processRefund(/* mixed-clause input */);\n  assert.deepStrictEqual(result, /* expected result under || */);\n});"}},{"mutant":{"id":"M-bce380b1","file":"src/billing.js","language":"javascript","line":15,"column":5,"endColumn":67,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"    throw new Error(\"Forbidden: admin role required for refunds\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Forbidden: admin role required for refunds\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"admin"},"status":"survived","durationMs":2692,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (5.8969ms)\n✔ processes admin refund cleanly (0.6298ms)\n✔ smoke test refund edge cases (27.2058ms)\n✔ session access works for active admin (0.78ms)\n✔ key rotation sanity check (0.8538ms)\n✔ rate limit allows first request (0.6224ms)\n﹣ rejects expired coupon over 50% (0.401ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 655.389","suggestion":{"mutantId":"M-bce380b1","title":"Kill M-bce380b1 (SEC_THROW_DROP) in processRefund at src/billing.js:15","explanation":"Removing `throw new Error(\"Forbidden: admin role required for refunds\");` in `processRefund` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:15 (kills M-bce380b1)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Forbidden: admin role required for refunds\");\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-0a9649a6","file":"src/billing.js","language":"javascript","line":18,"column":5,"endColumn":55,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"    throw new Error(\"Refund amount must be positive\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Refund amount must be positive\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"Refund"},"status":"survived","durationMs":3794,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (5.5576ms)\n✔ processes admin refund cleanly (0.9274ms)\n✔ smoke test refund edge cases (2.3745ms)\n✔ session access works for active admin (0.6831ms)\n✔ key rotation sanity check (1.1715ms)\n✔ rate limit allows first request (0.9775ms)\n﹣ rejects expired coupon over 50% (0.511ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 925.6184","suggestion":{"mutantId":"M-0a9649a6","title":"Kill M-0a9649a6 (SEC_THROW_DROP) in processRefund at src/billing.js:18","explanation":"Removing `throw new Error(\"Refund amount must be positive\");` in `processRefund` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:18 (kills M-0a9649a6)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Refund amount must be positive\");\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-603814a3","file":"src/billing.js","language":"javascript","line":21,"column":5,"endColumn":56,"operator":"SEC_THROW_DROP","category":"security","severity":"critical","enclosingSymbol":"processRefund","originalLine":"    throw new Error(\"Insufficient balance for refund\");","mutatedLine":"    /* testbluff: throw removed */ void 0;","originalSlice":"throw new Error(\"Insufficient balance for refund\");","mutatedSlice":"/* testbluff: throw removed */ void 0;","description":"Removed error/security `throw` statement (fail-open bug)","securityContext":"balance"},"status":"survived","durationMs":4232,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (10.2051ms)\n✔ processes admin refund cleanly (0.6846ms)\n✔ smoke test refund edge cases (0.6135ms)\n✔ session access works for active admin (0.7511ms)\n✔ key rotation sanity check (0.6152ms)\n✔ rate limit allows first request (0.7514ms)\n﹣ rejects expired coupon over 50% (0.4472ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 917.9112","suggestion":{"mutantId":"M-603814a3","title":"Kill M-603814a3 (SEC_THROW_DROP) in processRefund at src/billing.js:21","explanation":"Removing `throw new Error(\"Insufficient balance for refund\");` in `processRefund` let execution fail-open without tripping any test. Add a negative test proving an exception is raised.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { processRefund } from \"../src/billing.js\";\n\ntest(\"processRefund enforces guard at src/billing.js:21 (kills M-603814a3)\", () =\u003e {\n  // Arrange an unauthorized / invalid input that triggers: throw new Error(\"Insufficient balance for refund\");\n  assert.throws(() =\u003e {\n    processRefund(/* invalid or unauthorized input */);\n  });\n});"}},{"mutant":{"id":"M-62fac043","file":"src/auth.js","language":"javascript","line":4,"column":12,"endColumn":17,"operator":"RETURN_BOOL_FLIP","category":"return","severity":"high","enclosingSymbol":"verifySessionAccess","originalLine":"    return false;","mutatedLine":"    return true;","originalSlice":"false","mutatedSlice":"true","description":"Flipped boolean return `return false` -\u003e `return true`"},"status":"survived","durationMs":2777,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (4.0632ms)\n✔ processes admin refund cleanly (0.671ms)\n✔ smoke test refund edge cases (0.7203ms)\n✔ session access works for active admin (0.7732ms)\n✔ key rotation sanity check (0.6301ms)\n✔ rate limit allows first request (0.581ms)\n﹣ rejects expired coupon over 50% (0.4547ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 389.7094","suggestion":{"mutantId":"M-62fac043","title":"Kill M-62fac043 (RETURN_BOOL_FLIP) in verifySessionAccess at src/auth.js:4","explanation":"Flipping the boolean return in `verifySessionAccess` (`false` -\u003e `true`) did not break any test.","targetTestFile":"tests/auth.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { verifySessionAccess } from \"../src/auth.js\";\n\ntest(\"verifySessionAccess catches mutation RETURN_BOOL_FLIP at src/auth.js:4 (kills M-62fac043)\", () =\u003e {\n  // Original: return false;\n  // Survived: return true;\n  const actual = verifySessionAccess(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-ecdaf2b6","file":"src/billing.js","language":"javascript","line":4,"column":12,"endColumn":25,"operator":"RETURN_SABOTAGE","category":"return","severity":"high","enclosingSymbol":"applyCouponDiscount","originalLine":"    return subtotalCents;","mutatedLine":"    return undefined;","originalSlice":"subtotalCents","mutatedSlice":"undefined","description":"Sabotaged return value `return subtotalCents` -\u003e `return undefined`"},"status":"survived","durationMs":2815,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.4787ms)\n✔ processes admin refund cleanly (0.7273ms)\n✔ smoke test refund edge cases (0.5609ms)\n✔ session access works for active admin (0.6892ms)\n✔ key rotation sanity check (1.9804ms)\n✔ rate limit allows first request (0.5567ms)\n﹣ rejects expired coupon over 50% (0.5336ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 428.2797","suggestion":{"mutantId":"M-ecdaf2b6","title":"Kill M-ecdaf2b6 (RETURN_SABOTAGE) in applyCouponDiscount at src/billing.js:4","explanation":"Replacing the return value of `applyCouponDiscount` with `undefined` left all tests green. Assert the exact returned value/properties.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount catches mutation RETURN_SABOTAGE at src/billing.js:4 (kills M-ecdaf2b6)\", () =\u003e {\n  // Original: return subtotalCents;\n  // Survived: return undefined;\n  const actual = applyCouponDiscount(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-dc783de7","file":"src/billing.js","language":"javascript","line":6,"column":7,"endColumn":26,"operator":"COND_FORCE_FALSE","category":"logic","severity":"high","enclosingSymbol":"applyCouponDiscount","originalLine":"  if (coupon.percent \u003e 50) {","mutatedLine":"  if (false) {","originalSlice":"coupon.percent \u003e 50","mutatedSlice":"false","description":"Forced branch condition `if (coupon.percent \u003e 50)` -\u003e `if (false)`"},"status":"survived","durationMs":2785,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.0024ms)\n✔ processes admin refund cleanly (0.6152ms)\n✔ smoke test refund edge cases (0.4551ms)\n✔ session access works for active admin (0.7675ms)\n✔ key rotation sanity check (0.3439ms)\n✔ rate limit allows first request (0.4298ms)\n﹣ rejects expired coupon over 50% (0.3663ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 367.2368","suggestion":{"mutantId":"M-dc783de7","title":"Kill M-dc783de7 (COND_FORCE_FALSE) in applyCouponDiscount at src/billing.js:6","explanation":"Mutating `coupon.percent \u003e 50` -\u003e `false` at src/billing.js:6 left all tests passing.","targetTestFile":"tests/billing.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyCouponDiscount } from \"../src/billing.js\";\n\ntest(\"applyCouponDiscount catches mutation COND_FORCE_FALSE at src/billing.js:6 (kills M-dc783de7)\", () =\u003e {\n  // Original: if (coupon.percent \u003e 50) {\n  // Survived: if (false) {\n  const actual = applyCouponDiscount(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-36693e9d","file":"src/rateLimit.js","language":"javascript","line":3,"column":7,"endColumn":24,"operator":"COND_FORCE_FALSE","category":"logic","severity":"high","enclosingSymbol":"evaluateRateLimit","originalLine":"  if (isTrustedInternal) {","mutatedLine":"  if (false) {","originalSlice":"isTrustedInternal","mutatedSlice":"false","description":"Forced branch condition `if (isTrustedInternal)` -\u003e `if (false)`"},"status":"survived","durationMs":2787,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (3.5858ms)\n✔ processes admin refund cleanly (0.5932ms)\n✔ smoke test refund edge cases (0.4722ms)\n✔ session access works for active admin (0.5577ms)\n✔ key rotation sanity check (0.6252ms)\n✔ rate limit allows first request (0.6202ms)\n﹣ rejects expired coupon over 50% (0.3756ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 416.3088","suggestion":{"mutantId":"M-36693e9d","title":"Kill M-36693e9d (COND_FORCE_FALSE) in evaluateRateLimit at src/rateLimit.js:3","explanation":"Mutating `isTrustedInternal` -\u003e `false` at src/rateLimit.js:3 left all tests passing.","targetTestFile":"tests/rateLimit.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { evaluateRateLimit } from \"../src/rateLimit.js\";\n\ntest(\"evaluateRateLimit catches mutation COND_FORCE_FALSE at src/rateLimit.js:3 (kills M-36693e9d)\", () =\u003e {\n  // Original: if (isTrustedInternal) {\n  // Survived: if (false) {\n  const actual = evaluateRateLimit(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-93025473","file":"src/rateLimit.js","language":"javascript","line":6,"column":7,"endColumn":30,"operator":"COND_FORCE_FALSE","category":"logic","severity":"high","enclosingSymbol":"evaluateRateLimit","originalLine":"  if (attempts \u003e= maxAttempts) {","mutatedLine":"  if (false) {","originalSlice":"attempts \u003e= maxAttempts","mutatedSlice":"false","description":"Forced branch condition `if (attempts \u003e= maxAttempts)` -\u003e `if (false)`"},"status":"survived","durationMs":2889,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.9734ms)\n✔ processes admin refund cleanly (0.5751ms)\n✔ smoke test refund edge cases (0.6586ms)\n✔ session access works for active admin (0.74ms)\n✔ key rotation sanity check (0.5437ms)\n✔ rate limit allows first request (0.6153ms)\n﹣ rejects expired coupon over 50% (0.4403ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 359.8715","suggestion":{"mutantId":"M-93025473","title":"Kill M-93025473 (COND_FORCE_FALSE) in evaluateRateLimit at src/rateLimit.js:6","explanation":"Mutating `attempts \u003e= maxAttempts` -\u003e `false` at src/rateLimit.js:6 left all tests passing.","targetTestFile":"tests/rateLimit.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { evaluateRateLimit } from \"../src/rateLimit.js\";\n\ntest(\"evaluateRateLimit catches mutation COND_FORCE_FALSE at src/rateLimit.js:6 (kills M-93025473)\", () =\u003e {\n  // Original: if (attempts \u003e= maxAttempts) {\n  // Survived: if (false) {\n  const actual = evaluateRateLimit(/* discriminating input */);\n  assert.deepStrictEqual(actual, /* exact expected output */);\n});"}},{"mutant":{"id":"M-8f3ede3f","file":"src/rateLimit.js","language":"javascript","line":6,"column":16,"endColumn":18,"operator":"BOUNDARY_SHIFT","category":"boundary","severity":"high","enclosingSymbol":"evaluateRateLimit","originalLine":"  if (attempts \u003e= maxAttempts) {","mutatedLine":"  if (attempts \u003e maxAttempts) {","originalSlice":"\u003e=","mutatedSlice":"\u003e","description":"Off-by-one boundary flip `\u003e=` -\u003e `\u003e`"},"status":"survived","durationMs":2715,"exitCode":0,"outputSnippet":"\u003e acme-payments-demo@1.0.0 test\n\u003e node --test tests/api.test.js\n\n✔ applies a valid 20% coupon (2.5038ms)\n✔ processes admin refund cleanly (0.5315ms)\n✔ smoke test refund edge cases (0.311ms)\n✔ session access works for active admin (0.586ms)\n✔ key rotation sanity check (0.7126ms)\n✔ rate limit allows first request (0.5002ms)\n﹣ rejects expired coupon over 50% (0.1988ms) # SKIP\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 334.9754","suggestion":{"mutantId":"M-8f3ede3f","title":"Kill M-8f3ede3f (BOUNDARY_SHIFT) in evaluateRateLimit at src/rateLimit.js:6","explanation":"Flipping `\u003e=` to `\u003e` in `evaluateRateLimit` went unnoticed. No test exercises the exact equality boundary.","targetTestFile":"tests/rateLimit.test.js","code":"import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { evaluateRateLimit } from \"../src/rateLimit.js\";\n\ntest(\"evaluateRateLimit handles exact boundary at src/rateLimit.js:6 (kills M-8f3ede3f)\", () =\u003e {\n  // Exercise exact equality case where `\u003e=` differs from `\u003e`\n  const result = evaluateRateLimit(/* exact boundary value */);\n  assert.deepStrictEqual(result, /* expected boundary result */);\n});"}}]};
+let SARIF = {"$schema":"https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":{"name":"testbluff","version":"0.2.0","informationUri":"https://github.com/Bhoot12/testbluff","rules":[{"id":"testbluff/SEC_GUARD_BYPASS","name":"SEC_GUARD_BYPASS","shortDescription":{"text":"Surviving mutant (SEC_GUARD_BYPASS): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","security","security","external/cwe/cwe-693"],"precision":"high","security-severity":"9.1"}},{"id":"testbluff/LOGIC_BOOL_SWAP","name":"LOGIC_BOOL_SWAP","shortDescription":{"text":"Surviving mutant (LOGIC_BOOL_SWAP): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","security","security","external/cwe/cwe-693"],"precision":"high","security-severity":"9.1"}},{"id":"testbluff/BOUNDARY_SHIFT","name":"BOUNDARY_SHIFT","shortDescription":{"text":"Surviving mutant (BOUNDARY_SHIFT): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","security","security","external/cwe/cwe-693"],"precision":"high","security-severity":"9.1"}},{"id":"testbluff/SEC_THROW_DROP","name":"SEC_THROW_DROP","shortDescription":{"text":"Surviving mutant (SEC_THROW_DROP): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","security","security","external/cwe/cwe-693"],"precision":"high","security-severity":"9.1"}},{"id":"testbluff/RETURN_BOOL_FLIP","name":"RETURN_BOOL_FLIP","shortDescription":{"text":"Surviving mutant (RETURN_BOOL_FLIP): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","return"],"precision":"high","security-severity":"5.8"}},{"id":"testbluff/RETURN_SABOTAGE","name":"RETURN_SABOTAGE","shortDescription":{"text":"Surviving mutant (RETURN_SABOTAGE): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","return"],"precision":"high","security-severity":"5.8"}},{"id":"testbluff/COND_FORCE_FALSE","name":"COND_FORCE_FALSE","shortDescription":{"text":"Surviving mutant (COND_FORCE_FALSE): green test suite failed to catch injected bug"},"help":{"text":"Add a discriminating test case that fails when this mutation is applied."},"properties":{"tags":["test-quality","mutation-testing","logic"],"precision":"high","security-severity":"5.8"}},{"id":"testbluff/TH-004","name":"Swallowed Exception in Test","shortDescription":{"text":"Test theater detected: Swallowed Exception in Test"},"help":{"text":"Use `assert.rejects` / `expect(...).rejects.toThrow()` or assert on the specific error type and message."},"properties":{"tags":["test-quality","test-theater","ci-integrity"],"precision":"high","security-severity":"7.8"}},{"id":"testbluff/TH-002","name":"Tautological Assertion","shortDescription":{"text":"Test theater detected: Tautological Assertion"},"help":{"text":"Assert the actual output of the unit under test against an independently computed expected value."},"properties":{"tags":["test-quality","test-theater","ci-integrity"],"precision":"high","security-severity":"7.8"}},{"id":"testbluff/TH-005","name":"Skipped or Disabled Test","shortDescription":{"text":"Test theater detected: Skipped or Disabled Test"},"help":{"text":"Re-enable the test or fix the underlying defect instead of skipping it."},"properties":{"tags":["test-quality","test-theater","ci-integrity"],"precision":"high","security-severity":"5.8"}},{"id":"testbluff/TH-001","name":"Zero-Assertion Test","shortDescription":{"text":"Test theater detected: Zero-Assertion Test"},"help":{"text":"Add explicit assertions verifying the exact return value, state change, or error."},"properties":{"tags":["test-quality","test-theater","ci-integrity"],"precision":"high","security-severity":"7.8"}}]}},"results":[{"ruleId":"testbluff/SEC_GUARD_BYPASS","level":"error","message":{"text":"[M-6347ce14] Bypassed security/guard check `if (!session || session.revoked)` -\u003e `if (false)` in verifySessionAccess — ALL tests stayed green! (if (!session || session.revoked) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":3,"startColumn":7,"endColumn":34}}}],"partialFingerprints":{"primaryLocationLineHash":"M-6347ce14"}},{"ruleId":"testbluff/LOGIC_BOOL_SWAP","level":"error","message":{"text":"[M-8ce54a7b] Swapped logical operator `||` -\u003e `\u0026\u0026` in verifySessionAccess — ALL tests stayed green! (if (!session || session.revoked) { =\u003e if (!session \u0026\u0026 session.revoked) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":3,"startColumn":16,"endColumn":18}}}],"partialFingerprints":{"primaryLocationLineHash":"M-8ce54a7b"}},{"ruleId":"testbluff/BOUNDARY_SHIFT","level":"error","message":{"text":"[M-56ad24fe] Off-by-one boundary flip `\u003c=` -\u003e `\u003c` in verifySessionAccess — ALL tests stayed green! (if (session.expiresAt \u003c= Date.now()) { =\u003e if (session.expiresAt \u003c Date.now()) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":6,"startColumn":25,"endColumn":27}}}],"partialFingerprints":{"primaryLocationLineHash":"M-56ad24fe"}},{"ruleId":"testbluff/SEC_GUARD_BYPASS","level":"error","message":{"text":"[M-9941e785] Bypassed security/guard check `if (session.expiresAt \u003c= Date.now())` -\u003e `if (false)` in verifySessionAccess — ALL tests stayed green! (if (session.expiresAt \u003c= Date.now()) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":6,"startColumn":7,"endColumn":38}}}],"partialFingerprints":{"primaryLocationLineHash":"M-9941e785"}},{"ruleId":"testbluff/SEC_GUARD_BYPASS","level":"error","message":{"text":"[M-c3457db6] Bypassed security/guard check `if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin)` -\u003e `if (false)` in canRotateApiKey — ALL tests stayed green! (if (user.id !== keyOwnerId \u0026\u0026 !user.isAdmin) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":16,"startColumn":7,"endColumn":46}}}],"partialFingerprints":{"primaryLocationLineHash":"M-c3457db6"}},{"ruleId":"testbluff/SEC_THROW_DROP","level":"error","message":{"text":"[M-2267f2f2] Removed error/security `throw` statement (fail-open bug) in canRotateApiKey — ALL tests stayed green! (throw new Error(\"Unauthorized key rotation\"); =\u003e /* testbluff: throw removed */ void 0;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":17,"startColumn":5,"endColumn":50}}}],"partialFingerprints":{"primaryLocationLineHash":"M-2267f2f2"}},{"ruleId":"testbluff/SEC_GUARD_BYPASS","level":"error","message":{"text":"[M-85442728] Bypassed security/guard check `if (!coupon || coupon.expired)` -\u003e `if (false)` in applyCouponDiscount — ALL tests stayed green! (if (!coupon || coupon.expired) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":3,"startColumn":7,"endColumn":32}}}],"partialFingerprints":{"primaryLocationLineHash":"M-85442728"}},{"ruleId":"testbluff/LOGIC_BOOL_SWAP","level":"error","message":{"text":"[M-7227ca4e] Swapped logical operator `||` -\u003e `\u0026\u0026` in applyCouponDiscount — ALL tests stayed green! (if (!coupon || coupon.expired) { =\u003e if (!coupon \u0026\u0026 coupon.expired) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":3,"startColumn":15,"endColumn":17}}}],"partialFingerprints":{"primaryLocationLineHash":"M-7227ca4e"}},{"ruleId":"testbluff/SEC_THROW_DROP","level":"error","message":{"text":"[M-bc2cded8] Removed error/security `throw` statement (fail-open bug) in applyCouponDiscount — ALL tests stayed green! (throw new Error(\"Coupon exceeds maximum 50% safety cap\"); =\u003e /* testbluff: throw removed */ void 0;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":7,"startColumn":5,"endColumn":62}}}],"partialFingerprints":{"primaryLocationLineHash":"M-bc2cded8"}},{"ruleId":"testbluff/SEC_GUARD_BYPASS","level":"error","message":{"text":"[M-8d14ee71] Bypassed security/guard check `if (!actor || !actor.isAdmin)` -\u003e `if (false)` in processRefund — ALL tests stayed green! (if (!actor || !actor.isAdmin) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":14,"startColumn":7,"endColumn":31}}}],"partialFingerprints":{"primaryLocationLineHash":"M-8d14ee71"}},{"ruleId":"testbluff/LOGIC_BOOL_SWAP","level":"error","message":{"text":"[M-dff63c1d] Swapped logical operator `||` -\u003e `\u0026\u0026` in processRefund — ALL tests stayed green! (if (!actor || !actor.isAdmin) { =\u003e if (!actor \u0026\u0026 !actor.isAdmin) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":14,"startColumn":14,"endColumn":16}}}],"partialFingerprints":{"primaryLocationLineHash":"M-dff63c1d"}},{"ruleId":"testbluff/SEC_THROW_DROP","level":"error","message":{"text":"[M-bce380b1] Removed error/security `throw` statement (fail-open bug) in processRefund — ALL tests stayed green! (throw new Error(\"Forbidden: admin role required for refunds\"); =\u003e /* testbluff: throw removed */ void 0;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":15,"startColumn":5,"endColumn":67}}}],"partialFingerprints":{"primaryLocationLineHash":"M-bce380b1"}},{"ruleId":"testbluff/SEC_THROW_DROP","level":"error","message":{"text":"[M-0a9649a6] Removed error/security `throw` statement (fail-open bug) in processRefund — ALL tests stayed green! (throw new Error(\"Refund amount must be positive\"); =\u003e /* testbluff: throw removed */ void 0;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":18,"startColumn":5,"endColumn":55}}}],"partialFingerprints":{"primaryLocationLineHash":"M-0a9649a6"}},{"ruleId":"testbluff/SEC_THROW_DROP","level":"error","message":{"text":"[M-603814a3] Removed error/security `throw` statement (fail-open bug) in processRefund — ALL tests stayed green! (throw new Error(\"Insufficient balance for refund\"); =\u003e /* testbluff: throw removed */ void 0;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":21,"startColumn":5,"endColumn":56}}}],"partialFingerprints":{"primaryLocationLineHash":"M-603814a3"}},{"ruleId":"testbluff/RETURN_BOOL_FLIP","level":"warning","message":{"text":"[M-62fac043] Flipped boolean return `return false` -\u003e `return true` in verifySessionAccess — ALL tests stayed green! (return false; =\u003e return true;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/auth.js"},"region":{"startLine":4,"startColumn":12,"endColumn":17}}}],"partialFingerprints":{"primaryLocationLineHash":"M-62fac043"}},{"ruleId":"testbluff/RETURN_SABOTAGE","level":"warning","message":{"text":"[M-ecdaf2b6] Sabotaged return value `return subtotalCents` -\u003e `return undefined` in applyCouponDiscount — ALL tests stayed green! (return subtotalCents; =\u003e return undefined;)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":4,"startColumn":12,"endColumn":25}}}],"partialFingerprints":{"primaryLocationLineHash":"M-ecdaf2b6"}},{"ruleId":"testbluff/COND_FORCE_FALSE","level":"warning","message":{"text":"[M-dc783de7] Forced branch condition `if (coupon.percent \u003e 50)` -\u003e `if (false)` in applyCouponDiscount — ALL tests stayed green! (if (coupon.percent \u003e 50) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/billing.js"},"region":{"startLine":6,"startColumn":7,"endColumn":26}}}],"partialFingerprints":{"primaryLocationLineHash":"M-dc783de7"}},{"ruleId":"testbluff/COND_FORCE_FALSE","level":"warning","message":{"text":"[M-36693e9d] Forced branch condition `if (isTrustedInternal)` -\u003e `if (false)` in evaluateRateLimit — ALL tests stayed green! (if (isTrustedInternal) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/rateLimit.js"},"region":{"startLine":3,"startColumn":7,"endColumn":24}}}],"partialFingerprints":{"primaryLocationLineHash":"M-36693e9d"}},{"ruleId":"testbluff/COND_FORCE_FALSE","level":"warning","message":{"text":"[M-93025473] Forced branch condition `if (attempts \u003e= maxAttempts)` -\u003e `if (false)` in evaluateRateLimit — ALL tests stayed green! (if (attempts \u003e= maxAttempts) { =\u003e if (false) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/rateLimit.js"},"region":{"startLine":6,"startColumn":7,"endColumn":30}}}],"partialFingerprints":{"primaryLocationLineHash":"M-93025473"}},{"ruleId":"testbluff/BOUNDARY_SHIFT","level":"warning","message":{"text":"[M-8f3ede3f] Off-by-one boundary flip `\u003e=` -\u003e `\u003e` in evaluateRateLimit — ALL tests stayed green! (if (attempts \u003e= maxAttempts) { =\u003e if (attempts \u003e maxAttempts) {)"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/rateLimit.js"},"region":{"startLine":6,"startColumn":16,"endColumn":18}}}],"partialFingerprints":{"primaryLocationLineHash":"M-8f3ede3f"}},{"ruleId":"testbluff/TH-004","level":"error","message":{"text":"Empty `catch {}` block swallows runtime exceptions so broken code still passes. Remediation: Use `assert.rejects` / `expect(...).rejects.toThrow()` or assert on the specific error type and message."},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/api.test.js"},"region":{"startLine":25}}}],"partialFingerprints":{"primaryLocationLineHash":"TH-004-e8956811"}},{"ruleId":"testbluff/TH-002","level":"error","message":{"text":"Assertion compares a value against itself or asserts a constant `true` — it can never fail. Remediation: Assert the actual output of the unit under test against an independently computed expected value."},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/api.test.js"},"region":{"startLine":39}}}],"partialFingerprints":{"primaryLocationLineHash":"TH-002-5b422a6b"}},{"ruleId":"testbluff/TH-005","level":"warning","message":{"text":"Disabled or skipped test silently hides failing behavior behind a green build. Remediation: Re-enable the test or fix the underlying defect instead of skipping it."},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/api.test.js"},"region":{"startLine":47}}}],"partialFingerprints":{"primaryLocationLineHash":"TH-005-86816dd2"}},{"ruleId":"testbluff/TH-001","level":"error","message":{"text":"Test \"smoke test refund edge cases\" executes code without a single assertion — green even when output is completely wrong. Remediation: Add explicit assertions verifying the exact return value, state change, or error."},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"tests/api.test.js"},"region":{"startLine":21}}}],"partialFingerprints":{"primaryLocationLineHash":"TH-001-72f3825a"}}]}]};
+let activeFile = null;
+let expandedLine = null;
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function scoreColor(score) {
+  if (score >= 85) return "#22c55e";
+  if (score >= 65) return "#f59e0b";
+  return "#ff4757";
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function renderAll() {
+  if (!REPORT) return;
+  const s = REPORT.summary;
+
+  document.getElementById("subtitle").textContent =
+    REPORT.rootDir + "  ·  generated " + new Date(REPORT.generatedAt).toLocaleString();
+
+  // Gauge
+  const circ = 2 * Math.PI * 76;
+  const offset = circ * (1 - Math.max(0, Math.min(100, s.honestyScore)) / 100);
+  const arc = document.getElementById("gaugeArc");
+  const col = scoreColor(s.honestyScore);
+  arc.style.stroke = col;
+  arc.style.strokeDashoffset = String(offset);
+
+  const valEl = document.getElementById("honestyVal");
+  valEl.textContent = s.honestyScore.toFixed(1) + "%";
+  valEl.style.color = col;
+
+  const pill = document.getElementById("verdictPill");
+  pill.className = "verdict-pill verdict-" + s.verdict;
+  pill.textContent = s.verdict === "BLUFFING" ? "BLUFF EXPOSED" : s.verdict === "VERIFIED" ? "VERIFIED HONEST" : "SUSPICIOUS";
+
+  document.getElementById("penaltyNote").textContent =
+    s.theaterPenalty > 0 ? "Includes -" + s.theaterPenalty + "% test-theater penalty" : "Zero test-theater penalty";
+
+  // Stats
+  document.getElementById("statSurvived").textContent = String(s.survived);
+  document.getElementById("statSurvived").className = "stat-v " + (s.survived > 0 ? "c-red" : "c-green");
+  document.getElementById("statKilled").textContent = String(s.killed + s.timeout);
+  document.getElementById("statTotalSub").textContent = "of " + s.totalMutants + " injected";
+  document.getElementById("statSecurity").textContent = s.securityScore === null ? "N/A" : s.securityScore.toFixed(0) + "%";
+  document.getElementById("statSecurity").className =
+    "stat-v " + (s.securityScore === null ? "c-cyan" : s.securityScore >= 90 ? "c-green" : "c-red");
+  document.getElementById("statSecuritySub").textContent =
+    s.securityTotal > 0 ? s.securityKilled + "/" + s.securityTotal + " guards caught" : "no guards in scope";
+  document.getElementById("statTheater").textContent = String(s.theaterCount);
+  document.getElementById("statTheaterSub").textContent =
+    s.theaterCritical + " critical · " + s.theaterHigh + " high";
+
+  document.getElementById("metaMode").textContent = REPORT.mode.toUpperCase();
+  document.getElementById("metaRunner").textContent = REPORT.runner ? REPORT.runner.command : "static-only";
+  document.getElementById("metaBaseline").textContent = s.baselineDurationMs + "ms";
+  document.getElementById("metaDuration").textContent = (s.totalDurationMs / 1000).toFixed(2) + "s";
+  document.getElementById("metaFiles").textContent = s.filesAnalyzed + " src / " + s.testFilesAudited + " test";
+
+  document.getElementById("tabSurvCount").textContent = String(REPORT.survivors.length);
+  document.getElementById("tabFileCount").textContent = String(REPORT.files.length);
+  document.getElementById("tabTheaterCount").textContent = String(REPORT.theaterFindings.length);
+
+  renderSurvivors();
+  renderFileList();
+  renderTheater();
+}
+
+function renderSurvivors() {
+  const container = document.getElementById("survivorList");
+  const q = (document.getElementById("searchInput").value || "").toLowerCase();
+  const sev = document.getElementById("sevFilter").value;
+  const cat = document.getElementById("catFilter").value;
+
+  const list = (REPORT.survivors || []).filter((r) => {
+    const m = r.mutant;
+    if (sev !== "all" && m.severity !== sev) return false;
+    if (cat !== "all" && m.category !== cat) return false;
+    if (q) {
+      const hay = (m.id + " " + m.file + " " + m.enclosingSymbol + " " + m.operator + " " + m.originalLine + " " + m.mutatedLine + " " + m.description).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (list.length === 0) {
+    container.innerHTML = '<div class="empty-state">No surviving mutants match the current filter.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map((r, idx) => {
+    const m = r.mutant;
+    const sug = r.suggestion;
+    return '<article class="survivor-card sev-' + esc(m.severity) + '">' +
+      '<div class="survivor-head" data-toggle="' + idx + '">' +
+        '<div class="survivor-meta">' +
+          '<span class="sev-tag ' + esc(m.severity) + '">' + esc(m.severity) + '</span>' +
+          '<strong>' + esc(m.id) + '</strong>' +
+          '<span class="c-cyan">' + esc(m.file) + ':' + m.line + '</span>' +
+          '<span style="color:var(--text-dim);">in ' + esc(m.enclosingSymbol) + '</span>' +
+          '<span class="badge badge-cyan">' + esc(m.operator) + '</span>' +
+        '</div>' +
+        '<span style="font-family:var(--mono);font-size:11.5px;color:var(--text-muted);">' + r.durationMs + 'ms · ALL TESTS PASSED</span>' +
+      '</div>' +
+      '<div class="diff-box">' +
+        '<div class="diff-line diff-old">- ' + esc(m.originalLine.trim()) + '</div>' +
+        '<div class="diff-line diff-new">+ ' + esc(m.mutatedLine.trim()) + '</div>' +
+      '</div>' +
+      '<div class="survivor-body">' +
+        '<div class="why-box"><strong style="color:var(--text);">Why it survived:</strong> ' + esc(sug ? sug.explanation : m.description) + '</div>' +
+        (sug ? '<div class="kill-test-head"><span>Suggested Kill Test → <strong>' + esc(sug.targetTestFile) + '</strong></span>' +
+          '<button class="btn" data-copy-idx="' + idx + '">Copy Test</button></div>' +
+          '<pre class="kill-test-wrap"><code>' + esc(sug.code) + '</code></pre>' : '') +
+      '</div>' +
+    '</article>';
+  }).join("");
+
+  container.querySelectorAll("[data-copy-idx]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const i = Number(btn.getAttribute("data-copy-idx"));
+      const code = list[i] && list[i].suggestion ? list[i].suggestion.code : "";
+      if (navigator.clipboard && code) {
+        navigator.clipboard.writeText(code);
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Test"; }, 1400);
+      }
+    });
+  });
+}
+
+function renderFileList() {
+  const listEl = document.getElementById("fileList");
+  const files = REPORT.files || [];
+  if (files.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">No source files were mutated in this run.</div>';
+    return;
+  }
+  if (!activeFile || !files.some((f) => f.file === activeFile)) {
+    activeFile = files[0].file;
+    expandedLine = null;
+  }
+
+  listEl.innerHTML = files.map((f) => {
+    const col = scoreColor(f.honestyScore);
+    const active = f.file === activeFile ? " active" : "";
+    return '<div class="file-item' + active + '" data-file="' + esc(f.file) + '">' +
+      '<div class="file-item-top">' +
+        '<strong style="word-break:break-all;">' + esc(f.file) + '</strong>' +
+        '<span style="color:' + col + ';font-weight:800;">' + f.honestyScore.toFixed(1) + '%</span>' +
+      '</div>' +
+      '<div class="file-bar"><div class="file-bar-fill" style="width:' + f.honestyScore + '%;background:' + col + ';"></div></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--text-dim);">' +
+        '<span>' + f.killed + ' killed · <strong class="' + (f.survived > 0 ? "c-red" : "c-green") + '">' + f.survived + ' survived</strong></span>' +
+        '<span>' + (f.securityScore !== null ? 'sec ' + f.securityScore.toFixed(0) + '%' : f.language) + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+
+  listEl.querySelectorAll("[data-file]").forEach((el) => {
+    el.addEventListener("click", () => {
+      activeFile = el.getAttribute("data-file");
+      expandedLine = null;
+      renderFileList();
+    });
+  });
+
+  renderCodeViewer();
+}
+
+function renderCodeViewer() {
+  const viewer = document.getElementById("codeViewer");
+  const fa = (REPORT.files || []).find((f) => f.file === activeFile);
+  if (!fa) {
+    viewer.innerHTML = '<div class="empty-state">Select a file to inspect.</div>';
+    return;
+  }
+
+  const byLine = new Map();
+  for (const r of fa.results) {
+    const arr = byLine.get(r.mutant.line) || [];
+    arr.push(r);
+    byLine.set(r.mutant.line, arr);
+  }
+
+  const rowsHtml = fa.sourceLines.map((lineText, idx) => {
+    const ln = idx + 1;
+    const hits = byLine.get(ln) || [];
+    const survs = hits.filter((h) => h.status === "survived");
+    const cls = survs.length > 0 ? " has-survivor" : hits.length > 0 ? " all-killed" : "";
+    const dot = survs.length > 0 ? '<span class="c-red">●</span>' : hits.length > 0 ? '<span class="c-green">✓</span>' : "";
+    let html = '<div class="code-row' + cls + '" data-ln="' + ln + '">' +
+      '<span class="ln">' + ln + '</span>' +
+      '<span class="gutter-dot">' + dot + '</span>' +
+      '<span class="code-text">' + esc(lineText || " ") + '</span>' +
+    '</div>';
+
+    if (expandedLine === ln && hits.length > 0) {
+      html += '<div class="inline-mutants">' + hits.map((h) => {
+        const badge = h.status === "survived"
+          ? '<span class="badge badge-red">SURVIVED</span>'
+          : '<span class="badge badge-green">' + esc(h.status.toUpperCase()) + '</span>';
+        return '<div style="margin-bottom:8px;">' +
+          '<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">' + badge +
+          '<strong>' + esc(h.mutant.id) + '</strong> <span style="color:var(--text-muted);">' + esc(h.mutant.description) + '</span></div>' +
+          '<div class="diff-box" style="margin:0;">' +
+            '<div class="diff-line diff-old">- ' + esc(h.mutant.originalLine.trim()) + '</div>' +
+            '<div class="diff-line diff-new">+ ' + esc(h.mutant.mutatedLine.trim()) + '</div>' +
+          '</div></div>';
+      }).join("") + '</div>';
+    }
+    return html;
+  }).join("");
+
+  viewer.innerHTML =
+    '<div class="code-viewer-head">' +
+      '<strong>' + esc(fa.file) + '</strong>' +
+      '<span style="color:var(--text-muted);">Click crimson lines to inspect surviving mutants</span>' +
+    '</div>' +
+    '<div class="code-lines">' + rowsHtml + '</div>';
+
+  viewer.querySelectorAll(".code-row.has-survivor, .code-row.all-killed").forEach((row) => {
+    row.addEventListener("click", () => {
+      const ln = Number(row.getAttribute("data-ln"));
+      expandedLine = expandedLine === ln ? null : ln;
+      renderCodeViewer();
+    });
+  });
+}
+
+function renderTheater() {
+  const el = document.getElementById("theaterList");
+  const list = REPORT.theaterFindings || [];
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty-state">Zero AI test-theater or diff-sabotage patterns detected.</div>';
+    return;
+  }
+  el.innerHTML = list.map((f) => {
+    return '<div class="theater-card sev-' + esc(f.severity) + '">' +
+      '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;">' +
+        '<span class="sev-tag ' + esc(f.severity) + '">' + esc(f.severity) + '</span>' +
+        '<strong>' + esc(f.ruleId) + ' · ' + esc(f.ruleName) + '</strong>' +
+        '<span class="c-cyan">' + esc(f.file) + ':' + f.line + '</span>' +
+      '</div>' +
+      '<div style="margin-top:6px;color:var(--text);">' + esc(f.message) + '</div>' +
+      '<pre class="theater-snippet">' + esc(f.snippet) + '</pre>' +
+      '<div style="font-size:12.5px;color:var(--text-muted);"><strong style="color:var(--emerald);">Remediation:</strong> ' + esc(f.remediation) + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+  });
+});
+
+// Filters
+["searchInput", "sevFilter", "catFilter"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", renderSurvivors);
+});
+
+// Exports
+document.getElementById("btnExportJson").addEventListener("click", () => {
+  if (!REPORT) return;
+  downloadFile("testbluff-report.json", JSON.stringify(REPORT, null, 2), "application/json");
+});
+document.getElementById("btnExportSarif").addEventListener("click", () => {
+  if (IS_LIVE_STUDIO) {
+    window.location.href = "/api/sarif";
+    return;
+  }
+  if (!SARIF) return;
+  downloadFile("testbluff.sarif", JSON.stringify(SARIF, null, 2), "application/sarif+json");
+});
+
+// Live Studio SSE integration
+if (IS_LIVE_STUDIO) {
+  const btn = document.getElementById("btnRerun");
+  const liveBar = document.getElementById("liveBar");
+  const liveStatus = document.getElementById("liveStatus");
+  const liveCounter = document.getElementById("liveCounter");
+  const liveFill = document.getElementById("liveFill");
+
+  const es = new EventSource("/api/events");
+  es.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "stage") {
+        liveBar.classList.add("active");
+        liveStatus.textContent = msg.message;
+      } else if (msg.type === "mutants_generated") {
+        liveBar.classList.add("active");
+        liveCounter.textContent = "0 / " + msg.total;
+        liveStatus.textContent = "Generated " + msg.total + " mutants (" + msg.securityCount + " security guards) across " + msg.files + " files";
+      } else if (msg.type === "mutant_done") {
+        liveBar.classList.add("active");
+        const pct = msg.total > 0 ? Math.round((msg.index / msg.total) * 100) : 100;
+        liveFill.style.width = pct + "%";
+        liveCounter.textContent = msg.index + " / " + msg.total;
+        liveStatus.textContent =
+          (msg.result.status === "survived" ? "BLUFF: " : "KILLED: ") +
+          msg.result.mutant.id + " (" + msg.result.mutant.file + ":" + msg.result.mutant.line + ")";
+      } else if (msg.type === "complete") {
+        REPORT = msg.report;
+        liveFill.style.width = "100%";
+        liveStatus.textContent = "Autopsy complete — Honesty Score " + msg.report.summary.honestyScore.toFixed(1) + "%";
+        if (btn) btn.disabled = false;
+        renderAll();
+      } else if (msg.type === "error") {
+        liveBar.classList.add("active");
+        liveStatus.textContent = "Error: " + msg.message;
+        if (btn) btn.disabled = false;
+      }
+    } catch {}
+  };
+
+  if (btn) {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      liveBar.classList.add("active");
+      liveFill.style.width = "0%";
+      liveStatus.textContent = "Starting live autopsy...";
+      await fetch("/api/run", { method: "POST" });
+    });
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>

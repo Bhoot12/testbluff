@@ -4,6 +4,7 @@ dist-test/
 .testbluff/
 *.html
 !assets/*.html
+!docs/index.html
 *.sarif
 .DS_Store
 Thumbs.db
