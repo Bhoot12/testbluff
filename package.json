@@ -1,6 +1,6 @@
 {
   "name": "testbluff",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Your tests are green. Call their bluff. Zero-dependency diff-scoped mutation engine, AI test-theater detector, MCP server, and interactive autopsy studio for JS/TS and Python.",
   "keywords": [
     "mutation-testing",

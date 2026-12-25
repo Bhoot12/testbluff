@@ -2,6 +2,14 @@
 
 All notable changes to `testbluff` are documented in this file.
 
+## [0.1.1] — 2026-12-25
+
+### Fixed
+- **Lexical Scanner (`canStartRegex`)**: Added empty-string guard (`ch !== ""`) so `"".includes("") === true` cannot misclassify regex starts after scanning back to column 0.
+
+### Added
+- **Self-Mutation Test Hardening**: Exported `severityRank` and added targeted tests killing all 8 previously surviving self-test mutants (`applyMutantToSource` out-of-range throws, strict severity rank ordering, and column-0 / division-vs-regex boundaries).
+
 ## [0.1.0] — 2026-12-25
 
 ### Added
