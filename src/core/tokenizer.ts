@@ -55,7 +55,7 @@ function canStartRegex(maskedLine: string, pos: number): boolean {
   while (j >= 0 && /\s/.test(maskedLine[j] ?? "")) j--;
   if (j < 0) return true;
   const ch = maskedLine[j] ?? "";
-  if ("([{:;,=!&|?+-*%^~<>".includes(ch)) return true;
+  if (ch !== "" && "([{:;,=!&|?+-*%^~<>".includes(ch)) return true;
   if (/[A-Za-z0-9_$]/.test(ch)) {
     let start = j;
     while (start > 0 && /[A-Za-z0-9_$]/.test(maskedLine[start - 1] ?? "")) {

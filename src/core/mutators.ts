@@ -20,7 +20,7 @@ function makeMutantId(
   return `M-${digest}`;
 }
 
-function severityRank(sev: MutantSeverity): number {
+export function severityRank(sev: MutantSeverity): number {
   switch (sev) {
     case "critical":
       return 0;

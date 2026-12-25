@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { applyMutantToSource, generateMutantsForSource } from "../src/core/mutators.js";
+import { applyMutantToSource, generateMutantsForSource, severityRank } from "../src/core/mutators.js";
 
 describe("semantic & security mutation generator", () => {
   it("prioritizes security-critical JS/TS mutations and avoids mutating strings/comments", () => {
@@ -77,5 +77,29 @@ describe("semantic & security mutation generator", () => {
 
     const raiseDrop = mutants.find((m) => m.operator === "SEC_THROW_DROP")!;
     assert.strictEqual(raiseDrop.mutatedLine, "        pass");
+  });
+
+  it("enforces strict severity rank ordering and throws on out-of-range applyMutantToSource", () => {
+    assert.strictEqual(severityRank("critical"), 0);
+    assert.strictEqual(severityRank("high"), 1);
+    assert.strictEqual(severityRank("medium"), 2);
+    assert.strictEqual(severityRank("low"), 3);
+
+    const src = [
+      `export function mix(x, y) {`,
+      `  const sum = x + y;`,
+      `  if (x <= y) return sum;`,
+      `  return 0;`,
+      `}`,
+    ].join("\n");
+    const mutants = generateMutantsForSource("src/mix.js", src, "javascript");
+    const ranks = mutants.map((m) => severityRank(m.severity));
+    for (let i = 1; i < ranks.length; i++) {
+      assert.ok(ranks[i]! >= ranks[i - 1]!, "mutants must remain sorted by severity rank");
+    }
+
+    const sample = mutants[0]!;
+    assert.throws(() => applyMutantToSource(src, { ...sample, line: 0 }), /out of range/);
+    assert.throws(() => applyMutantToSource(src, { ...sample, line: 99 }), /out of range/);
   });
 });

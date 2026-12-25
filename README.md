@@ -260,7 +260,7 @@ Every operator runs through our **comment-, string-, template-, docstring-, and 
 
 ## Development & Self-Audit
 
-`testbluff` eats its own dogfood in CI — every commit must pass strict TypeScript checks, all 18 tests across 6 suites (including real Python `unittest` sandbox execution, MCP protocol, and Live Studio HTTP tests), and a `100%` test-theater self-audit:
+`testbluff` eats its own dogfood in CI — every commit must pass strict TypeScript checks, all 20 tests across 6 suites (including real Python `unittest` sandbox execution, MCP protocol, and Live Studio HTTP tests), and a `100%` test-theater self-audit:
 
 ```bash
 npm run typecheck

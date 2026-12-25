@@ -76,4 +76,20 @@ describe("tokenizer / lexical scanner", () => {
     assert.strictEqual(lines[7]!.enclosingSymbol, "Vault.withdraw");
     assert.strictEqual(lines[8]!.enclosingSymbol, "Vault.withdraw");
   });
+
+  it("distinguishes leading regex literals from division expressions at column 0 and after identifiers", () => {
+    const src = [
+      `  /a === b/.test(input);`,
+      `x / (a === b) / y;`,
+      `const r = total / count / (a === b ? 1 : 2);`,
+    ].join("\n");
+
+    const lines = scanSource(src, "javascript");
+    // Indented leading regex must mask `===` inside regex literal
+    assert.strictEqual(lines[0]!.masked.includes("==="), false);
+    // Division after single-char identifier at column 0 must NOT swallow `(a === b)` as a regex
+    assert.strictEqual(lines[1]!.masked.includes("==="), true);
+    // Division after identifier must NOT swallow `(a === b ? 1 : 2)` as a regex
+    assert.strictEqual(lines[2]!.masked.includes("==="), true);
+  });
 });
