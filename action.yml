@@ -1,0 +1,98 @@
+name: "TestBluff — Test Honesty & Mutation Gate"
+description: "Expose AI test theater, deleted assertions, and surviving security/logic bugs hiding behind green CI tests. Zero external dependencies, SARIF 2.1.0 & PR summary ready."
+author: "Bhoot12"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  mode:
+    description: "Execution mode: diff (default for PRs), run, or audit (static theater only)"
+    required: false
+    default: "diff"
+  diff-base:
+    description: "Git base ref for diff mode (e.g. origin/main)"
+    required: false
+    default: "HEAD~1"
+  targets:
+    description: "Optional space-separated source files or directories to target"
+    required: false
+    default: ""
+  runner:
+    description: "Optional test runner command override"
+    required: false
+    default: ""
+  fail-under:
+    description: "Minimum Honesty Score (0-100) required to pass CI"
+    required: false
+    default: "75"
+  max-mutants:
+    description: "Maximum prioritized mutants to inject"
+    required: false
+    default: "40"
+  concurrency:
+    description: "Number of parallel shadow sandboxes"
+    required: false
+    default: "4"
+  sarif-file:
+    description: "Path to write SARIF 2.1.0 output for GitHub Code Scanning"
+    required: false
+    default: "testbluff.sarif"
+  html-file:
+    description: "Optional path to write self-contained HTML Autopsy Report"
+    required: false
+    default: "testbluff-autopsy.html"
+
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 file"
+    value: ${{ inputs.sarif-file }}
+  html-file:
+    description: "Path to the generated interactive HTML autopsy file"
+    value: ${{ inputs.html-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Build TestBluff CLI
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts
+        npm run build
+
+    - name: Run TestBluff Autopsy
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.mode }}")
+        if [ "${{ inputs.mode }}" = "diff" ] && [ -n "${{ inputs.diff-base }}" ]; then
+          ARGS+=("--base" "${{ inputs.diff-base }}")
+        fi
+        if [ -n "${{ inputs.targets }}" ]; then
+          # shellcheck disable=SC2206
+          ARGS+=(${{ inputs.targets }})
+        fi
+        if [ -n "${{ inputs.runner }}" ]; then
+          ARGS+=("--runner" "${{ inputs.runner }}")
+        fi
+        ARGS+=(
+          "--fail-under" "${{ inputs.fail-under }}"
+          "--max-mutants" "${{ inputs.max-mutants }}"
+          "--concurrency" "${{ inputs.concurrency }}"
+          "--sarif" "${{ inputs.sarif-file }}"
+          "--html" "${{ inputs.html-file }}"
+          "--markdown" "testbluff-summary.md"
+        )
+        set +e
+        node "${{ github.action_path }}/dist/cli.js" "${ARGS[@]}"
+        EXIT_CODE=$?
+        set -e
+        if [ -f "testbluff-summary.md" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat testbluff-summary.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $EXIT_CODE

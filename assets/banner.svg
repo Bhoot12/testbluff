@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="TESTBLUFF — Your tests are green. Call their bluff.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090b0f"/>
+      <stop offset="55%" stop-color="#0f131c"/>
+      <stop offset="100%" stop-color="#13101a"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="82%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#ff4757" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff4757" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="14%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="340" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="18" fill="url(#grid)"/>
+  <rect width="1200" height="340" rx="18" fill="url(#glowRed)"/>
+  <rect width="1200" height="340" rx="18" fill="url(#glowCyan)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="17" fill="none" stroke="#262e40" stroke-width="1.5"/>
+
+  <!-- Left column: Brand & Tagline -->
+  <rect x="52" y="54" width="46" height="46" rx="10" fill="#ff4757"/>
+  <text x="75" y="84" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" font-weight="800">TB</text>
+
+  <text x="114" y="84" fill="#eef2f9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="800" letter-spacing="4">TESTBLUFF</text>
+  <rect x="336" y="62" width="108" height="24" rx="12" fill="#172030" stroke="#2d3b55"/>
+  <text x="390" y="78" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">ZERO-DEP · MIT</text>
+
+  <text x="52" y="148" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">Your tests are green.</text>
+  <text x="52" y="194" fill="#ff4757" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">Call their bluff.</text>
+
+  <text x="52" y="236" fill="#93a0b8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="15.5">Shadow-sandbox mutation engine, AI test-theater forensics, MCP server</text>
+  <text x="52" y="258" fill="#93a0b8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="15.5">&amp; live Autopsy Studio for JS/TS and Python. Local-first. Zero API keys.</text>
+
+  <!-- Feature pills -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">
+    <rect x="52" y="280" width="96" height="26" rx="6" fill="#131924" stroke="#273147"/>
+    <text x="100" y="297" text-anchor="middle" fill="#cbd5e1">Codex MCP</text>
+    <rect x="158" y="280" width="114" height="26" rx="6" fill="#131924" stroke="#273147"/>
+    <text x="215" y="297" text-anchor="middle" fill="#cbd5e1">Claude Skill</text>
+    <rect x="282" y="280" width="106" height="26" rx="6" fill="#131924" stroke="#273147"/>
+    <text x="335" y="297" text-anchor="middle" fill="#cbd5e1">SARIF 2.1.0</text>
+    <rect x="398" y="280" width="116" height="26" rx="6" fill="#131924" stroke="#273147"/>
+    <text x="456" y="297" text-anchor="middle" fill="#cbd5e1">HTML Autopsy</text>
+  </g>
+
+  <!-- Right column: Terminal Proof Card -->
+  <rect x="612" y="42" width="538" height="258" rx="12" fill="#0b0e14" stroke="#2c3548" stroke-width="1.5"/>
+  <rect x="612" y="42" width="538" height="34" rx="12" fill="#131823"/>
+  <rect x="612" y="64" width="538" height="12" fill="#131823"/>
+  <circle cx="634" cy="59" r="5" fill="#ff5f56"/>
+  <circle cx="652" cy="59" r="5" fill="#ffbd2e"/>
+  <circle cx="670" cy="59" r="5" fill="#27c93f"/>
+  <text x="881" y="63" text-anchor="middle" fill="#7d8ba3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">testbluff diff origin/main</text>
+
+  <!-- Diff & Proof inside terminal card -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">
+    <rect x="632" y="92" width="90" height="21" rx="4" fill="#ff4757"/>
+    <text x="677" y="106" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">CRITICAL</text>
+    <text x="734" y="106" fill="#eef2f9" font-weight="700">M-a4f19c02</text>
+    <text x="828" y="106" fill="#38bdf8">src/billing.js:14</text>
+    <text x="980" y="106" fill="#64708a">[SEC_GUARD_BYPASS]</text>
+
+    <rect x="632" y="122" width="498" height="26" rx="4" fill="#2b1218"/>
+    <text x="644" y="139" fill="#ff8e98">- if (!actor || !actor.isAdmin) throw new Error("Forbidden");</text>
+
+    <rect x="632" y="150" width="498" height="26" rx="4" fill="#0f251b"/>
+    <text x="644" y="167" fill="#7ef2a6">+ if (false) throw new Error("Forbidden");</text>
+
+    <text x="632" y="198" fill="#f59e0b" font-weight="700">⚠  ALL 42 TESTS STILL PASSED (0 failures, 96% line coverage)</text>
+
+    <line x1="632" y1="216" x2="1130" y2="216" stroke="#222a3a" stroke-width="1"/>
+
+    <text x="632" y="242" fill="#93a0b8" font-size="12">Honesty Score</text>
+    <rect x="742" y="232" width="230" height="12" rx="6" fill="#1e2433"/>
+    <rect x="742" y="232" width="88" height="12" rx="6" fill="#ff4757"/>
+    <text x="986" y="242" fill="#ff4757" font-weight="800" font-size="13">38.4%</text>
+    <rect x="1044" y="226" width="86" height="22" rx="5" fill="#2b1218" stroke="#ff4757"/>
+    <text x="1087" y="241" text-anchor="middle" fill="#ff4757" font-size="10.5" font-weight="800">BLUFFING</text>
+
+    <text x="632" y="274" fill="#64708a" font-size="11.5">→ Kill test synthesized · Ready for testbluff_verify_kill</text>
+  </g>
+</svg>

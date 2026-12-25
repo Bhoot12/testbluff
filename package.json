@@ -1,0 +1,67 @@
+{
+  "name": "testbluff",
+  "version": "0.1.0",
+  "description": "Your tests are green. Call their bluff. Zero-dependency diff-scoped mutation engine, AI test-theater detector, MCP server, and interactive autopsy studio for JS/TS and Python.",
+  "keywords": [
+    "mutation-testing",
+    "test-quality",
+    "ai-coding-agents",
+    "codex",
+    "claude-code",
+    "mcp",
+    "mcp-server",
+    "testing",
+    "devsecops",
+    "sarif",
+    "github-actions",
+    "static-analysis",
+    "typescript",
+    "python",
+    "cli"
+  ],
+  "homepage": "https://github.com/Bhoot12/testbluff",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bhoot12/testbluff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Bhoot12/testbluff/issues"
+  },
+  "license": "MIT",
+  "author": "Bhoot12",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "testbluff": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js",
+    "demo": "npm run build && node dist/cli.js demo",
+    "self-check": "npm run build && node dist/cli.js audit . && node dist/cli.js run src/core/tokenizer.ts src/core/mutators.ts --runner \"npm test\" --max-mutants 24",
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('dist-test',{recursive:true,force:true});\""
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

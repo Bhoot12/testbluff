@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to `testbluff` are documented in this file.
+
+## [0.1.0] — 2026-12-25
+
+### Added
+- **Lexical Scanner (`tokenizer`)**: Comment-, string-, template-, docstring-, and regex-aware executable code masking for JavaScript, TypeScript, and Python.
+- **14-Rule AI Test-Theater & Diff-Sabotage Engine (`TH-001`..`TH-014`)**: Catches zero-assertion tests, tautologies, existence-only checks, swallowed catches, mock-mirroring, skipped tests, unawaited async rejections, deleted/weakened assertions in `git diff`, and CI gate bypasses.
+- **Semantic & Security Mutation Engine**: Prioritizes security guards (`SEC_GUARD_BYPASS`, `SEC_THROW_DROP`, `SEC_EQ_INVERT`, `SEC_RETURN_FLIP`), off-by-one boundaries, boolean/equality flips, return sabotage, `await` drops, and arithmetic swaps across JS/TS and Python.
+- **Parallel Shadow Sandbox Pool**: Fast isolated temp workspaces with symlinked/junctioned `node_modules` / `.venv`, baseline timing calibration, adaptive timeouts, and guaranteed cleanup.
+- **Kill-Test Synthesizer**: Generates targeted, copy-ready JS/TS and Python regression test skeletons for every surviving mutant.
+- **Four Reporters**: Colorized ANSI Terminal UI, single-file Interactive HTML Autopsy Report, spec-compliant SARIF 2.1.0 (GitHub Code Scanning), and GitHub PR Markdown summaries.
+- **Live Local Web Studio (`testbluff studio`)**: Localhost SSE dashboard streaming live mutant execution with interactive source autopsy and exports.
+- **Zero-Dependency Native MCP Server (`testbluff mcp`)**: 6 closed-loop verification tools for OpenAI Codex CLI, Claude Code, Cursor, and Antigravity (`testbluff_audit_theater`, `testbluff_run_autopsy`, `testbluff_get_survivors`, `testbluff_verify_kill`, `testbluff_generate_report`, `testbluff_run_demo`).
+- **Built-In Live Demo (`testbluff demo`)**, **Agent Skill (`skills/testbluff/SKILL.md`)**, and **GitHub Action (`action.yml`)**.

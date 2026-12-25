@@ -1,0 +1,14 @@
+export * from "./types.js";
+export { TESTBLUFF_VERSION, runAutopsy, runBaselineCheck } from "./core/engine.js";
+export { discoverFiles, detectLanguage, detectRunner, getGitDiff, isTestFile } from "./core/discovery.js";
+export { scanSource } from "./core/tokenizer.js";
+export { auditTestSource, auditGitDiffSabotage, auditRepositoryTheater } from "./core/theater.js";
+export { generateMutantsForSource, applyMutantToSource } from "./core/mutators.js";
+export { synthesizeKillTest } from "./core/synthesizer.js";
+export { createDemoWorkspace } from "./core/demo.js";
+export { formatTerminalReport } from "./reporters/terminal.js";
+export { generateHtmlReport } from "./reporters/html.js";
+export { generateSarif } from "./reporters/sarif.js";
+export { generateMarkdownReport } from "./reporters/markdown.js";
+export { TestBluffMcpServer, MCP_TOOLS, startStdioMcpServer } from "./mcp/server.js";
+export { startStudioServer } from "./studio/server.js";

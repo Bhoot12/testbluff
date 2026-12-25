@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-test/
+.testbluff/
+*.html
+!assets/*.html
+*.sarif
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+__pycache__/
+.pytest_cache/
